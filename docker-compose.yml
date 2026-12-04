@@ -1,0 +1,51 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    network_mode: host
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      SPEAKON_OLLAMA_URL: ${SPEAKON_OLLAMA_URL:-http://127.0.0.1:11434}
+      SPEAKON_SMTP_HOST: ${SPEAKON_SMTP_HOST:-127.0.0.1}
+      SPEAKON_SMTP_PORT: ${SPEAKON_SMTP_PORT:-1025}
+      SPEAKON_HF_HOME: /app/hf_cache
+      HF_HOME: /app/hf_cache
+    volumes:
+      - ./data:/app/data
+      - ${SPEAKON_HF_HOME:-./hf_cache}:/app/hf_cache
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    depends_on:
+      - mailpit
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    restart: unless-stopped
+
+  postgres:
+    image: pgvector/pgvector:pg17
+    profiles: ["postgres"]
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_USER: ${SPEAKON_POSTGRES_USER:-speakon}
+      POSTGRES_DB: ${SPEAKON_POSTGRES_DB:-speakon}
+      POSTGRES_PASSWORD: ${SPEAKON_POSTGRES_PASSWORD:?set SPEAKON_POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
