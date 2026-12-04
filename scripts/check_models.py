@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import os
+import tarfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -37,13 +38,13 @@ PIPER_BINARY_URL = f"https://github.com/rhasspy/piper/releases/download/{PIPER_B
 PIPER_BINARY_SHA256 = "a50cb45f355b7af1f6d758c1b360717877ba0a398cc8cbe6d2a7a3a26e225992"
 
 PIPER_VOICES: dict[str, str] = {
-    "pt": "pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx",
+    "pt": "pt/pt_BR/edresson/low/pt_BR-edresson-low.onnx",
     "en": "en/en_US/lessac/medium/en_US-lessac-medium.onnx",
-    "es": "es/es_ES/davefx/medium/es_ES-davefx-medium.onnx",
+    "es": "es/es_MX/claude/high/es_MX-claude-high.onnx",
     "zh": "zh/zh_CN/huayan/medium/zh_CN-huayan-medium.onnx",
-    "de": "de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx",
-    "it": "it/it_IT/paola/medium/it_IT-paola-medium.onnx",
-    "fr": "fr/fr_FR/upmc/medium/fr_FR-upmc-medium.onnx",
+    "de": "de/de_DE/thorsten/high/de_DE-thorsten-high.onnx",
+    "it": "it/it_IT/riccardo/x_low/it_IT-riccardo-x_low.onnx",
+    "fr": "fr/fr_FR/tom/medium/fr_FR-tom-medium.onnx",
 }
 
 
@@ -56,19 +57,40 @@ def verify_sha256(path: Path, expected_hex: str) -> bool:
     return digest.hexdigest() == expected_hex.lower()
 
 
+def _safe_extract_tar_gz(archive: Path, dest_dir: Path) -> None:
+    """Extract tar.gz archive safely, blocking path traversal and unsafe links."""
+    dest_resolved = dest_dir.resolve()
+    with tarfile.open(archive, "r:gz") as tar:
+        for member in tar.getmembers():
+            target_path = (dest_resolved / member.name).resolve()
+            if not (target_path == dest_resolved or str(target_path).startswith(f"{dest_resolved}{os.sep}")):
+                raise RuntimeError(f"Unsafe tar entry outside target directory: {member.name}")
+            if member.issym() or member.islnk():
+                link_target = (target_path.parent / member.linkname).resolve()
+                if not str(link_target).startswith(f"{dest_resolved}{os.sep}"):
+                    raise RuntimeError(f"Unsafe tar symlink: {member.name} -> {member.linkname}")
+        tar.extractall(dest_resolved, filter="data")
+
+
 def download_piper_binary(target_dir: Path) -> Path:
-    """Download and verify the MIT standalone Piper release tarball."""
+    """Download, SHA-256 verify, and extract the MIT standalone Piper release binary."""
     target_dir.mkdir(parents=True, exist_ok=True)
+    piper_bin = target_dir / "piper" / "piper"
     archive = target_dir / "piper_linux_x86_64.tar.gz"
-    with httpx.stream("GET", PIPER_BINARY_URL, follow_redirects=True, timeout=60.0) as resp:
-        resp.raise_for_status()
-        with archive.open("wb") as handle:
-            for chunk in resp.iter_bytes():
-                handle.write(chunk)
-    if not verify_sha256(archive, PIPER_BINARY_SHA256):
-        archive.unlink(missing_ok=True)
-        raise RuntimeError("SHA-256 verification failed for Piper standalone binary")
-    return archive
+    if not archive.exists() or not verify_sha256(archive, PIPER_BINARY_SHA256):
+        with httpx.stream("GET", PIPER_BINARY_URL, follow_redirects=True, timeout=60.0) as resp:
+            resp.raise_for_status()
+            with archive.open("wb") as handle:
+                for chunk in resp.iter_bytes():
+                    handle.write(chunk)
+        if not verify_sha256(archive, PIPER_BINARY_SHA256):
+            archive.unlink(missing_ok=True)
+            raise RuntimeError("SHA-256 verification failed for Piper standalone binary")
+    if not piper_bin.is_file():
+        _safe_extract_tar_gz(archive, target_dir)
+    if not piper_bin.is_file():
+        raise RuntimeError(f"Expected extracted Piper binary missing at {piper_bin}")
+    return piper_bin
 
 
 def main() -> int:

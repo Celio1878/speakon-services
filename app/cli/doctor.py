@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import ctypes.util
 import importlib
 import os
 import shutil
 import subprocess
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Literal
 
 import httpx
@@ -129,6 +131,21 @@ def _check_ollama(settings: Settings) -> list[CheckResult]:
     return results
 
 
+def _check_espeak() -> CheckResult:
+    """Verify espeak-ng CLI or shared library (required for Kokoro phonemization)."""
+    cli_path = shutil.which("espeak-ng")
+    if cli_path:
+        return CheckResult(name="espeak-ng", status="ok", detail=cli_path)
+    lib_path = ctypes.util.find_library("espeak-ng") or (
+        "/usr/lib/x86_64-linux-gnu/libespeak-ng.so.1"
+        if Path("/usr/lib/x86_64-linux-gnu/libespeak-ng.so.1").is_file()
+        else None
+    )
+    if lib_path:
+        return CheckResult(name="espeak-ng", status="ok", detail=f"shared library ({lib_path})")
+    return CheckResult(name="espeak-ng", status="fail", detail="espeak-ng CLI and libespeak-ng.so.1 not found")
+
+
 def _check_hf_home(settings: Settings) -> CheckResult:
     """Verify SPEAKON_HF_HOME path exists or is creatable/writable."""
     target = settings.hf_home
@@ -148,8 +165,9 @@ def _check_hf_home(settings: Settings) -> CheckResult:
 def run_checks(settings: Settings | None = None, skip_docker_gpu: bool = False) -> list[CheckResult]:
     """Execute all environment readiness checks and return structured results."""
     cfg = settings or get_settings()
-    required_bins = ["uv", "bun", "docker", "terraform", "gh", "eas", "gddy", "gitleaks", "espeak-ng"]
+    required_bins = ["uv", "bun", "docker", "terraform", "gh", "eas", "gddy", "gitleaks"]
     results = [_check_binary(b, optional=False) for b in required_bins]
+    results.append(_check_espeak())
     results.append(_check_binary("resend", optional=True))
     results.append(_check_cuda_runtime())
     if not skip_docker_gpu:

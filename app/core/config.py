@@ -34,9 +34,10 @@ class Settings(BaseSettings):
     )
 
     ollama_url: str = "http://127.0.0.1:11434"
-    llm_fast_model: str = "qwen3.5-fast:9b"
+    llm_fast_model: str = "llama3.1:latest"
     llm_deep_model: str = "qwen3.5:9b"
-    llm_alt_model: str = "llama3.1:latest"
+    llm_alt_model: str = "qwen3.5-fast:9b"
+    llm_timeout_sec: float = 120.0
     hf_home: Path = Path("./hf_cache")
 
     smtp_host: str = "127.0.0.1"

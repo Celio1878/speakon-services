@@ -21,6 +21,8 @@ dependencies = [
     "pyjwt[crypto]>=2.10.0",
     "aiosmtplib>=3.0.2",
     "nvidia-ml-py>=12.560.30",
+    "pypinyin>=0.53.0",
+    "numpy>=2.0.0",
 ]
 
 [project.optional-dependencies]
@@ -33,6 +35,7 @@ ai = [
     "silero-vad>=5.1.2",
     "huggingface-hub>=0.27.0",
     "av>=14.0.0",
+    "soundfile>=0.13.0",
 ]
 dev = [
     "pytest>=8.3.0",
@@ -84,3 +87,16 @@ strict = true
 warn_return_any = true
 warn_unused_configs = true
 exclude = ["alembic/"]
+
+[[tool.mypy.overrides]]
+module = [
+    "pynvml.*",
+    "pypinyin.*",
+    "ctranslate2.*",
+    "faster_whisper.*",
+    "kokoro.*",
+    "silero_vad.*",
+    "av.*",
+    "torch.*",
+]
+ignore_missing_imports = true
