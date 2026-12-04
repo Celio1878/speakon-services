@@ -1,10 +1,21 @@
 """Typer CLI entry point for SpeakOn Services."""
 
+from __future__ import annotations
+
+from pathlib import Path
+
+import segno
 import typer
 import uvicorn
+from sqlmodel import Session, select
 
+from app.cli.backup import create_backup, hold_server_lock, restore_backup
 from app.cli.doctor import main as run_doctor
 from app.core.config import get_settings
+from app.core.db import create_db_engine, init_db
+from app.db.models import User, UserSettings
+from app.pairing.router import create_pairing_challenge
+from app.sessions.seeds import seed_roleplays
 
 cli = typer.Typer(name="speakon", help="SpeakOn local-first orchestrator CLI.", no_args_is_help=True)
 
@@ -26,11 +37,68 @@ def serve(
 ) -> None:
     """Start the FastAPI orchestrator."""
     settings = get_settings()
-    bind_host = "0.0.0.0" if lan else settings.host
     listen_port = port or settings.port
+    bind_host = "0.0.0.0" if lan else settings.host
     if lan:
         typer.echo("LAN mode enabled (0.0.0.0): non-loopback requests require paired-device auth.")
-    uvicorn.run("app.main:app", host=bind_host, port=listen_port, reload=reload)
+
+    with hold_server_lock(settings.data_dir):
+        uvicorn.run("app.main:app", host=bind_host, port=listen_port, reload=reload)
+
+
+@cli.command()
+def seed() -> None:
+    """Idempotently seed Tier 1 and Tier 2 roleplay presets."""
+    settings = get_settings()
+    engine = create_db_engine(settings)
+    init_db(engine)
+    with Session(engine) as db:
+        inserted = seed_roleplays(db)
+    typer.echo(f"Seeded {inserted} roleplay presets.")
+
+
+@cli.command()
+def backup(
+    output: Path | None = typer.Option(None, "--output", help="Optional destination backup SQLite file path."),
+) -> None:
+    """Create a crash-safe SQLite backup with integrity_check and SHA-256 manifest."""
+    settings = get_settings()
+    dst_db, manifest = create_backup(settings, output_path=output)
+    typer.echo(f"Backup created: {dst_db}")
+    typer.echo(f"Manifest written: {manifest}")
+
+
+@cli.command()
+def restore(backup_file: Path = typer.Argument(..., help="Path to SQLite backup file to restore.")) -> None:
+    """Verify checksum/integrity and restore SQLite backup while server is stopped."""
+    settings = get_settings()
+    target = restore_backup(settings, backup_file)
+    typer.echo(f"Restored database cleanly to {target}")
+
+
+@cli.command()
+def pair(
+    email: str = typer.Option(..., "--email", help="Verified learner email owning the paired device."),
+) -> None:
+    """Generate a single-use QR pairing code in the terminal for SpeakOn Mobile."""
+    settings = get_settings()
+    engine = create_db_engine(settings)
+    init_db(engine)
+    norm_email = email.strip().lower()
+    with Session(engine) as db:
+        user = db.exec(select(User).where(User.email == norm_email)).first()
+        if user is None:
+            user = User(email=norm_email)
+            db.add(user)
+            db.flush()
+            db.add(UserSettings(user_id=user.id))
+            db.commit()
+            db.refresh(user)
+        challenge = create_pairing_challenge(db, settings, user=user)
+    typer.echo(f"Server URL: {challenge.server_url}")
+    typer.echo(f"Pairing Code: {challenge.code}")
+    typer.echo(f"Pairing URI: {challenge.pairing_uri}")
+    segno.make(challenge.pairing_uri, error="m").terminal(compact=True)
 
 
 if __name__ == "__main__":

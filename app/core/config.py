@@ -47,6 +47,18 @@ class Settings(BaseSettings):
     apple_client_id: str | None = None
     google_client_ids: list[str] = Field(default_factory=list)
     resend_api_key: str | None = None
+    max_audio_bytes: int = 10 * 1024 * 1024
+    max_audio_seconds: float = 60.0
+    max_text_chars: int = 2000
+    rate_limit_enabled: bool = True
+
+    @property
+    def effective_database_url(self) -> str:
+        """Return configured DATABASE_URL or default local SQLite path inside data_dir."""
+        if self.database_url:
+            return self.database_url
+        db_path = (self.data_dir / "speakon.db").resolve()
+        return f"sqlite:///{db_path}"
 
 
 @lru_cache(maxsize=1)

@@ -1,6 +1,316 @@
 {
   "components": {
     "schemas": {
+      "AppleAuthRequest": {
+        "description": "Verify Sign in with Apple OIDC identity token.",
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "id_token": {
+            "minLength": 10,
+            "title": "Id Token",
+            "type": "string"
+          },
+          "nonce": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nonce"
+          }
+        },
+        "required": [
+          "id_token"
+        ],
+        "title": "AppleAuthRequest",
+        "type": "object"
+      },
+      "AuthProvidersResponse": {
+        "description": "Currently active passwordless login methods.",
+        "properties": {
+          "apple": {
+            "title": "Apple",
+            "type": "boolean"
+          },
+          "email_otp": {
+            "default": true,
+            "title": "Email Otp",
+            "type": "boolean"
+          },
+          "google": {
+            "title": "Google",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "apple",
+          "google"
+        ],
+        "title": "AuthProvidersResponse",
+        "type": "object"
+      },
+      "Body_submit_turn_api_sessions__session_id__turn_post": {
+        "properties": {
+          "audio": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audio"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "title": "Body_submit_turn_api_sessions__session_id__turn_post",
+        "type": "object"
+      },
+      "CorrectionResponse": {
+        "description": "Persisted inline grammar correction.",
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "corrected": {
+            "title": "Corrected",
+            "type": "string"
+          },
+          "explanation": {
+            "title": "Explanation",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "original": {
+            "title": "Original",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "original",
+          "corrected",
+          "explanation",
+          "category"
+        ],
+        "title": "CorrectionResponse",
+        "type": "object"
+      },
+      "CreateSessionRequest": {
+        "description": "Create a new conversation session.",
+        "properties": {
+          "cefr_level": {
+            "default": "A2",
+            "pattern": "^(A1|A2|B1|B2|C1|C2)$",
+            "title": "Cefr Level",
+            "type": "string"
+          },
+          "model_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Name"
+          },
+          "native_language": {
+            "default": "pt-BR",
+            "maxLength": 16,
+            "title": "Native Language",
+            "type": "string"
+          },
+          "roleplay_preset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Roleplay Preset Id"
+          },
+          "target_language": {
+            "default": "en",
+            "pattern": "^(en|es|zh|pt|de|it|fr)$",
+            "title": "Target Language",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "topic": {
+            "default": "daily life",
+            "maxLength": 120,
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "title": "CreateSessionRequest",
+        "type": "object"
+      },
+      "DailySpeakingItem": {
+        "description": "Speaking time summary for one local date.",
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "speaking_seconds": {
+            "title": "Speaking Seconds",
+            "type": "number"
+          },
+          "turn_count": {
+            "title": "Turn Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "speaking_seconds",
+          "turn_count"
+        ],
+        "title": "DailySpeakingItem",
+        "type": "object"
+      },
+      "EmailOtpStartRequest": {
+        "description": "Request to start passwordless Email OTP login.",
+        "properties": {
+          "email": {
+            "maxLength": 320,
+            "minLength": 3,
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "EmailOtpStartRequest",
+        "type": "object"
+      },
+      "EmailOtpStartResponse": {
+        "description": "Uniform 202 response preventing email enumeration.",
+        "properties": {
+          "accepted": {
+            "default": true,
+            "title": "Accepted",
+            "type": "boolean"
+          },
+          "expires_in_sec": {
+            "default": 600,
+            "title": "Expires In Sec",
+            "type": "integer"
+          }
+        },
+        "title": "EmailOtpStartResponse",
+        "type": "object"
+      },
+      "EmailOtpVerifyRequest": {
+        "description": "Verify 6-digit email OTP code.",
+        "properties": {
+          "code": {
+            "maxLength": 6,
+            "minLength": 6,
+            "pattern": "^\\d{6}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "email": {
+            "maxLength": 320,
+            "minLength": 3,
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "code"
+        ],
+        "title": "EmailOtpVerifyRequest",
+        "type": "object"
+      },
+      "GoogleAuthRequest": {
+        "description": "Verify Sign in with Google OAuth ID token.",
+        "properties": {
+          "id_token": {
+            "minLength": 10,
+            "title": "Id Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id_token"
+        ],
+        "title": "GoogleAuthRequest",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
       "HealthResponse": {
         "description": "Liveness probe response.",
         "properties": {
@@ -23,6 +333,23 @@
           "version"
         ],
         "title": "HealthResponse",
+        "type": "object"
+      },
+      "MeResponse": {
+        "description": "Current user profile + settings.",
+        "properties": {
+          "settings": {
+            "$ref": "#/components/schemas/UserSettingsResponse"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserProfile"
+          }
+        },
+        "required": [
+          "user",
+          "settings"
+        ],
+        "title": "MeResponse",
         "type": "object"
       },
       "ModelInfo": {
@@ -82,6 +409,899 @@
         ],
         "title": "ModelsResponse",
         "type": "object"
+      },
+      "PairedDeviceSummary": {
+        "description": "Paired device metadata.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "last_seen_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seen At"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "last_seen_at",
+          "created_at"
+        ],
+        "title": "PairedDeviceSummary",
+        "type": "object"
+      },
+      "PairingClaimRequest": {
+        "description": "Mobile claim request exchanging a QR pairing code for a device secret.",
+        "properties": {
+          "code": {
+            "maxLength": 128,
+            "minLength": 6,
+            "title": "Code",
+            "type": "string"
+          },
+          "device_name": {
+            "default": "Mobile Device",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Device Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "PairingClaimRequest",
+        "type": "object"
+      },
+      "PairingClaimResponse": {
+        "description": "Issued device credentials for X-SpeakOn-Device LAN requests.",
+        "properties": {
+          "device_header": {
+            "title": "Device Header",
+            "type": "string"
+          },
+          "device_id": {
+            "title": "Device Id",
+            "type": "string"
+          },
+          "device_secret": {
+            "title": "Device Secret",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "device_id",
+          "device_secret",
+          "device_header",
+          "name"
+        ],
+        "title": "PairingClaimResponse",
+        "type": "object"
+      },
+      "PairingStartResponse": {
+        "description": "Single-use QR pairing payload generated on loopback.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "pairing_uri": {
+            "title": "Pairing Uri",
+            "type": "string"
+          },
+          "qr_svg_data_uri": {
+            "title": "Qr Svg Data Uri",
+            "type": "string"
+          },
+          "server_url": {
+            "title": "Server Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "pairing_uri",
+          "server_url",
+          "qr_svg_data_uri",
+          "expires_at"
+        ],
+        "title": "PairingStartResponse",
+        "type": "object"
+      },
+      "PronunciationAnalyticsResponse": {
+        "description": "Pronunciation score trends and top flagged words.",
+        "properties": {
+          "average_score": {
+            "title": "Average Score",
+            "type": "number"
+          },
+          "recent": {
+            "items": {
+              "$ref": "#/components/schemas/PronunciationPoint"
+            },
+            "title": "Recent",
+            "type": "array"
+          },
+          "sample_count": {
+            "title": "Sample Count",
+            "type": "integer"
+          },
+          "top_flagged_words": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Top Flagged Words",
+            "type": "array"
+          }
+        },
+        "required": [
+          "average_score",
+          "sample_count",
+          "top_flagged_words",
+          "recent"
+        ],
+        "title": "PronunciationAnalyticsResponse",
+        "type": "object"
+      },
+      "PronunciationPoint": {
+        "description": "Single pronunciation score entry.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "overall_score": {
+            "title": "Overall Score",
+            "type": "number"
+          },
+          "turn_id": {
+            "title": "Turn Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "turn_id",
+          "language",
+          "overall_score",
+          "created_at"
+        ],
+        "title": "PronunciationPoint",
+        "type": "object"
+      },
+      "PronunciationResult": {
+        "description": "Turn-level pronunciation proxy summary.",
+        "properties": {
+          "flagged_words": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Flagged Words",
+            "type": "array"
+          },
+          "overall_score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Overall Score",
+            "type": "number"
+          },
+          "words": {
+            "items": {
+              "$ref": "#/components/schemas/PronunciationWord"
+            },
+            "title": "Words",
+            "type": "array"
+          }
+        },
+        "required": [
+          "overall_score"
+        ],
+        "title": "PronunciationResult",
+        "type": "object"
+      },
+      "PronunciationWord": {
+        "description": "Per-word timing and confidence breakdown.",
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "number"
+          },
+          "flagged": {
+            "title": "Flagged",
+            "type": "boolean"
+          },
+          "probability": {
+            "title": "Probability",
+            "type": "number"
+          },
+          "start": {
+            "title": "Start",
+            "type": "number"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "start",
+          "end",
+          "probability",
+          "flagged"
+        ],
+        "title": "PronunciationWord",
+        "type": "object"
+      },
+      "ReadyResponse": {
+        "description": "Comprehensive readiness diagnostics response.",
+        "properties": {
+          "disk_free_gb": {
+            "title": "Disk Free Gb",
+            "type": "number"
+          },
+          "gpu": {
+            "additionalProperties": true,
+            "title": "Gpu",
+            "type": "object"
+          },
+          "ollama": {
+            "additionalProperties": true,
+            "title": "Ollama",
+            "type": "object"
+          },
+          "sqlite": {
+            "additionalProperties": true,
+            "title": "Sqlite",
+            "type": "object"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "stt": {
+            "additionalProperties": true,
+            "title": "Stt",
+            "type": "object"
+          },
+          "tts": {
+            "additionalProperties": true,
+            "title": "Tts",
+            "type": "object"
+          }
+        },
+        "required": [
+          "status",
+          "sqlite",
+          "ollama",
+          "gpu",
+          "stt",
+          "tts",
+          "disk_free_gb"
+        ],
+        "title": "ReadyResponse",
+        "type": "object"
+      },
+      "RefreshRequest": {
+        "description": "Rotate refresh token for a new access + refresh token pair.",
+        "properties": {
+          "refresh_token": {
+            "minLength": 10,
+            "title": "Refresh Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "refresh_token"
+        ],
+        "title": "RefreshRequest",
+        "type": "object"
+      },
+      "RoleplayResponse": {
+        "description": "Roleplay catalog item.",
+        "properties": {
+          "cefr_level": {
+            "title": "Cefr Level",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "starter_prompt": {
+            "title": "Starter Prompt",
+            "type": "string"
+          },
+          "tier": {
+            "title": "Tier",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "language",
+          "tier",
+          "cefr_level",
+          "topic",
+          "title",
+          "description",
+          "starter_prompt"
+        ],
+        "title": "RoleplayResponse",
+        "type": "object"
+      },
+      "SessionDetailResponse": {
+        "description": "Conversation session with ordered turns.",
+        "properties": {
+          "session": {
+            "$ref": "#/components/schemas/SessionSummaryResponse"
+          },
+          "turns": {
+            "items": {
+              "$ref": "#/components/schemas/TurnResponse"
+            },
+            "title": "Turns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "session",
+          "turns"
+        ],
+        "title": "SessionDetailResponse",
+        "type": "object"
+      },
+      "SessionSummaryResponse": {
+        "description": "Conversation session summary.",
+        "properties": {
+          "cefr_level": {
+            "title": "Cefr Level",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "model_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Name"
+          },
+          "native_language": {
+            "title": "Native Language",
+            "type": "string"
+          },
+          "roleplay_preset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Roleplay Preset Id"
+          },
+          "target_language": {
+            "title": "Target Language",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "target_language",
+          "native_language",
+          "cefr_level",
+          "topic",
+          "roleplay_preset_id",
+          "model_name",
+          "title",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "SessionSummaryResponse",
+        "type": "object"
+      },
+      "SpeakingTimeResponse": {
+        "description": "Aggregate speaking time analytics.",
+        "properties": {
+          "daily": {
+            "items": {
+              "$ref": "#/components/schemas/DailySpeakingItem"
+            },
+            "title": "Daily",
+            "type": "array"
+          },
+          "total_speaking_seconds": {
+            "title": "Total Speaking Seconds",
+            "type": "number"
+          },
+          "total_turns": {
+            "title": "Total Turns",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_speaking_seconds",
+          "total_turns",
+          "daily"
+        ],
+        "title": "SpeakingTimeResponse",
+        "type": "object"
+      },
+      "StreakResponse": {
+        "description": "Learner daily speaking streak computed in user's configured timezone.",
+        "properties": {
+          "active_days": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Active Days",
+            "type": "array"
+          },
+          "current_streak_days": {
+            "title": "Current Streak Days",
+            "type": "integer"
+          },
+          "longest_streak_days": {
+            "title": "Longest Streak Days",
+            "type": "integer"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "timezone",
+          "current_streak_days",
+          "longest_streak_days",
+          "active_days"
+        ],
+        "title": "StreakResponse",
+        "type": "object"
+      },
+      "TokenResponse": {
+        "description": "Opaque rotating session token response.",
+        "properties": {
+          "access_token": {
+            "title": "Access Token",
+            "type": "string"
+          },
+          "expires_in": {
+            "default": 3600,
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "refresh_token": {
+            "title": "Refresh Token",
+            "type": "string"
+          },
+          "token_type": {
+            "default": "bearer",
+            "title": "Token Type",
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserProfile"
+          }
+        },
+        "required": [
+          "access_token",
+          "refresh_token",
+          "user"
+        ],
+        "title": "TokenResponse",
+        "type": "object"
+      },
+      "TurnResponse": {
+        "description": "Persisted turn with tutor reply, corrections, pronunciation, and audio IDs.",
+        "properties": {
+          "assistant_audio_urls": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assistant Audio Urls",
+            "type": "array"
+          },
+          "assistant_reply": {
+            "title": "Assistant Reply",
+            "type": "string"
+          },
+          "corrections": {
+            "items": {
+              "$ref": "#/components/schemas/CorrectionResponse"
+            },
+            "title": "Corrections",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "duration_sec": {
+            "title": "Duration Sec",
+            "type": "number"
+          },
+          "hanzi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hanzi"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "latency_ms": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Latency Ms",
+            "type": "object"
+          },
+          "pinyin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pinyin"
+          },
+          "pronunciation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PronunciationResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          },
+          "translation": {
+            "title": "Translation",
+            "type": "string"
+          },
+          "turn_index": {
+            "title": "Turn Index",
+            "type": "integer"
+          },
+          "user_audio_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Audio Url"
+          },
+          "user_text": {
+            "title": "User Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "session_id",
+          "turn_index",
+          "user_text",
+          "assistant_reply",
+          "translation",
+          "pinyin",
+          "hanzi",
+          "user_audio_url",
+          "assistant_audio_urls",
+          "corrections",
+          "pronunciation",
+          "latency_ms",
+          "duration_sec",
+          "created_at"
+        ],
+        "title": "TurnResponse",
+        "type": "object"
+      },
+      "UserProfile": {
+        "description": "Authenticated user profile.",
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "display_name"
+        ],
+        "title": "UserProfile",
+        "type": "object"
+      },
+      "UserSettingsResponse": {
+        "description": "User preferences payload.",
+        "properties": {
+          "hands_free": {
+            "title": "Hands Free",
+            "type": "boolean"
+          },
+          "native_lang": {
+            "title": "Native Lang",
+            "type": "string"
+          },
+          "pinyin_mode": {
+            "title": "Pinyin Mode",
+            "type": "string"
+          },
+          "script": {
+            "title": "Script",
+            "type": "string"
+          },
+          "target_lang": {
+            "title": "Target Lang",
+            "type": "string"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "tts_speed": {
+            "title": "Tts Speed",
+            "type": "number"
+          }
+        },
+        "required": [
+          "native_lang",
+          "target_lang",
+          "pinyin_mode",
+          "script",
+          "tts_speed",
+          "hands_free",
+          "timezone"
+        ],
+        "title": "UserSettingsResponse",
+        "type": "object"
+      },
+      "UserSettingsUpdate": {
+        "description": "Partial update to user settings.",
+        "properties": {
+          "hands_free": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hands Free"
+          },
+          "native_lang": {
+            "anyOf": [
+              {
+                "maxLength": 16,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Native Lang"
+          },
+          "pinyin_mode": {
+            "anyOf": [
+              {
+                "pattern": "^(full|hover|hanzi_only)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pinyin Mode"
+          },
+          "script": {
+            "anyOf": [
+              {
+                "pattern": "^(simplified|traditional)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Script"
+          },
+          "target_lang": {
+            "anyOf": [
+              {
+                "maxLength": 16,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Lang"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
+          },
+          "tts_speed": {
+            "anyOf": [
+              {
+                "maximum": 2.0,
+                "minimum": 0.5,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tts Speed"
+          }
+        },
+        "title": "UserSettingsUpdate",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "scheme": "bearer",
+        "type": "http"
       }
     }
   },
@@ -92,6 +1312,505 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/analytics/pronunciation": {
+      "get": {
+        "description": "Return pronunciation confidence score trend and most frequently flagged words.",
+        "operationId": "get_pronunciation_analytics_api_analytics_pronunciation_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Language"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PronunciationAnalyticsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Pronunciation Analytics",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/api/analytics/speaking-time": {
+      "get": {
+        "description": "Return total and daily speaking seconds + turn counts.",
+        "operationId": "get_speaking_time_api_analytics_speaking_time_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpeakingTimeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Speaking Time",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/api/analytics/streak": {
+      "get": {
+        "description": "Compute current and longest speaking streaks in the user's configured timezone.",
+        "operationId": "get_streak_api_analytics_streak_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StreakResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Streak",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/api/audio/{audio_id}": {
+      "get": {
+        "description": "Stream owner-scoped WAV audio with HTTP Range seek support.",
+        "operationId": "get_audio_api_audio__audio_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audio_id",
+            "required": true,
+            "schema": {
+              "title": "Audio Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Audio",
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/api/auth/apple": {
+      "post": {
+        "description": "Sign in with Apple using OIDC ID token verification (auto-enabled by .env).",
+        "operationId": "apple_login_api_auth_apple_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppleAuthRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Apple Login",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/email/start": {
+      "post": {
+        "description": "Issue and email a 6-digit passwordless OTP code (rate limited per IP and per email).",
+        "operationId": "email_otp_start_api_auth_email_start_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailOtpStartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailOtpStartResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Email Otp Start",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/email/verify": {
+      "post": {
+        "description": "Verify 6-digit OTP code and issue rotating access & refresh tokens.",
+        "operationId": "email_otp_verify_api_auth_email_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailOtpVerifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Email Otp Verify",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/google": {
+      "post": {
+        "description": "Sign in with Google using OAuth 2.0 ID token verification (auto-enabled by .env).",
+        "operationId": "google_login_api_auth_google_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleAuthRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Google Login",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "description": "Revoke current access session.",
+        "operationId": "logout_api_auth_logout_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Logout",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/providers": {
+      "get": {
+        "description": "Return active passwordless login methods auto-enabled from .env.",
+        "operationId": "list_auth_providers_api_auth_providers_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProvidersResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Auth Providers",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/refresh": {
+      "post": {
+        "description": "Rotate refresh token; revokes token family on reuse.",
+        "operationId": "refresh_session_route_api_auth_refresh_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Refresh Session Route",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/me": {
+      "delete": {
+        "description": "Permanently delete user account, sessions, turns, and local audio files.",
+        "operationId": "delete_me_api_me_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Me",
+        "tags": [
+          "auth"
+        ]
+      },
+      "get": {
+        "description": "Return authenticated user profile and preferences.",
+        "operationId": "get_me_api_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Me",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/me/settings": {
+      "patch": {
+        "description": "Update current user's language, script, TTS speed, or timezone preferences.",
+        "operationId": "update_my_settings_api_me_settings_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserSettingsUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSettingsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update My Settings",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/models": {
       "get": {
         "description": "List locally available Ollama models without triggering pulls.",
@@ -114,6 +1833,453 @@
         ]
       }
     },
+    "/api/pairing/claim": {
+      "post": {
+        "description": "Exchange a valid single-use pairing code for a paired-device secret.",
+        "operationId": "claim_pairing_api_pairing_claim_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PairingClaimRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PairingClaimResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Claim Pairing",
+        "tags": [
+          "pairing"
+        ]
+      }
+    },
+    "/api/pairing/devices": {
+      "get": {
+        "description": "List active paired mobile devices for the authenticated user.",
+        "operationId": "list_paired_devices_api_pairing_devices_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PairedDeviceSummary"
+                  },
+                  "title": "Response List Paired Devices Api Pairing Devices Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Paired Devices",
+        "tags": [
+          "pairing"
+        ]
+      }
+    },
+    "/api/pairing/devices/{device_id}": {
+      "delete": {
+        "description": "Revoke a paired device secret.",
+        "operationId": "revoke_paired_device_api_pairing_devices__device_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "title": "Device Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Revoke Paired Device",
+        "tags": [
+          "pairing"
+        ]
+      }
+    },
+    "/api/pairing/start": {
+      "post": {
+        "description": "Generate a single-use QR pairing code (restricted strictly to loopback callers).",
+        "operationId": "start_pairing_api_pairing_start_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PairingStartResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Pairing",
+        "tags": [
+          "pairing"
+        ]
+      }
+    },
+    "/api/roleplays": {
+      "get": {
+        "description": "List seeded Tier 1 and Tier 2 roleplay presets.",
+        "operationId": "list_roleplays_api_roleplays_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Language"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cefr_level",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cefr Level"
+            }
+          },
+          {
+            "in": "query",
+            "name": "topic",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Topic"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RoleplayResponse"
+                  },
+                  "title": "Response List Roleplays Api Roleplays Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Roleplays",
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/api/sessions": {
+      "get": {
+        "description": "List user's conversation sessions newest first.",
+        "operationId": "list_sessions_api_sessions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SessionSummaryResponse"
+                  },
+                  "title": "Response List Sessions Api Sessions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Sessions",
+        "tags": [
+          "sessions"
+        ]
+      },
+      "post": {
+        "description": "Create a new tutoring conversation session.",
+        "operationId": "create_session_api_sessions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSessionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionSummaryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Session",
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/api/sessions/{session_id}": {
+      "delete": {
+        "description": "Delete a conversation session owned by the current user.",
+        "operationId": "delete_session_api_sessions__session_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Session",
+        "tags": [
+          "sessions"
+        ]
+      },
+      "get": {
+        "description": "Fetch conversation session metadata and ordered message turns.",
+        "operationId": "get_session_detail_api_sessions__session_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionDetailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Session Detail",
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/api/sessions/{session_id}/turn": {
+      "post": {
+        "description": "Execute one STT -> LLM -> TTS -> SQLite turn via multipart audio or text.",
+        "operationId": "submit_turn_api_sessions__session_id__turn_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_submit_turn_api_sessions__session_id__turn_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TurnResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Submit Turn",
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "description": "Return service liveness status.",
@@ -131,6 +2297,28 @@
           }
         },
         "summary": "Health",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "description": "Report readiness for SQLite WAL, Ollama models, GPU VRAM, STT/TTS, and disk space.",
+        "operationId": "health_ready_health_ready_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health Ready",
         "tags": [
           "system"
         ]

@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
+from app.core.config import Settings
 from app.main import create_app, get_llm_provider
 from tests.fakes import FakeLLMProvider
 
 
-def test_models_endpoint_lists_fake_models() -> None:
-    app = create_app()
+def test_models_endpoint_lists_fake_models(tmp_path: Path) -> None:
+    app = create_app(Settings(data_dir=tmp_path), llm_provider=FakeLLMProvider())
     app.dependency_overrides[get_llm_provider] = lambda: FakeLLMProvider()
     client = TestClient(app)
 

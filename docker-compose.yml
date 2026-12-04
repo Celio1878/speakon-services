@@ -42,7 +42,7 @@ services:
     environment:
       POSTGRES_USER: ${SPEAKON_POSTGRES_USER:-speakon}
       POSTGRES_DB: ${SPEAKON_POSTGRES_DB:-speakon}
-      POSTGRES_PASSWORD: ${SPEAKON_POSTGRES_PASSWORD:?set SPEAKON_POSTGRES_PASSWORD in .env}
+      POSTGRES_PASSWORD: ${SPEAKON_POSTGRES_PASSWORD:-}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     restart: unless-stopped
