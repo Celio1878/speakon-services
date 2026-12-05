@@ -155,3 +155,45 @@ def test_websocket_voice_ptt_hands_free_and_barge_in(tmp_path: Path) -> None:
                 saw_done = True
                 break
         assert saw_done
+
+    # Hands-free VAD drops leading idle silence cleanly via bounded pre-roll.
+    with client.websocket_connect(f"/ws/sessions/{session_id}/voice") as ws:
+        ws.send_json({"type": "auth", "token": tokens["access_token"], "hands_free": True})
+        assert ws.receive_json()["type"] == "ready"
+        speech = (np.ones(512, dtype=np.int16) * 4000).tobytes()
+        silence = np.zeros(512, dtype=np.int16).tobytes()
+        ws.send_bytes(silence * 40)
+        ws.send_bytes(speech * 3)
+        ws.send_bytes(silence * 20)
+
+        saw_done_after_idle = False
+        for _ in range(10):
+            frame = ws.receive()
+            if frame.get("text") and '"turn.done"' in frame["text"]:
+                saw_done_after_idle = True
+                break
+        assert saw_done_after_idle
+
+    # Provider failure inside WS turn forwards structured error event to client.
+    from app.core.resilience import ProviderError
+
+    async def _fail_chat(*_args: object, **_kwargs: object) -> object:
+        raise ProviderError("Ollama stopped during WS turn")
+
+    orig_chat = app.state.llm_provider.chat
+    app.state.llm_provider.chat = _fail_chat
+    try:
+        with client.websocket_connect(f"/ws/sessions/{session_id}/voice") as ws:
+            ws.send_json({"type": "auth", "token": tokens["access_token"], "hands_free": False})
+            assert ws.receive_json()["type"] == "ready"
+            ws.send_bytes(pcm16)
+            ws.send_json({"type": "end"})
+            saw_error = False
+            for _ in range(6):
+                frame = ws.receive()
+                if frame.get("text") and json.loads(frame["text"]).get("type") == "error":
+                    saw_error = True
+                    break
+            assert saw_error
+    finally:
+        app.state.llm_provider.chat = orig_chat

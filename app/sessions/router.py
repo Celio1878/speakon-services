@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from collections import deque
 from contextlib import suppress
 from datetime import datetime
 from typing import Any
@@ -419,56 +420,13 @@ async def voice_websocket(websocket: WebSocket, session_id: str) -> None:
 
     pcm_buffer = bytearray()
     vad_residual = bytearray()
+    pre_roll: deque[bytes] = deque(maxlen=10)
+    speech_active = False
     vad: VADProvider | None = vad_factory() if hands_free else None
     if vad is not None:
         vad.reset()
 
     active_turn_task: asyncio.Task[None] | None = None
-
-    async def _run_buffered_turn(pcm_bytes: bytes) -> None:
-        if not pcm_bytes:
-            return
-        arr = np.frombuffer(pcm_bytes, dtype=np.int16).astype(np.float32) / 32768.0
-        wav_bytes = pcm_float_to_wav_bytes(arr, sample_rate=16000)
-
-        async def _on_stt(transcript: Transcript, pron: PronunciationResult) -> None:
-            await websocket.send_json(
-                {"type": "stt.final", "text": transcript.text, "pronunciation": pron.model_dump()}
-            )
-
-        async def _on_llm(reply: TutorReply) -> None:
-            await websocket.send_json({"type": "llm.reply", "reply": reply.model_dump()})
-
-        async def _on_tts(chunk_id: str, chunk: AudioChunk) -> None:
-            await websocket.send_json(
-                {
-                    "type": "tts.chunk",
-                    "audio_id": chunk_id,
-                    "audio_url": f"/api/audio/{chunk_id}",
-                    "voice": chunk.voice,
-                    "provider": chunk.provider,
-                    "sample_rate": chunk.sample_rate,
-                    "text": chunk.text,
-                }
-            )
-            await websocket.send_bytes(chunk.wav_bytes)
-
-        with Session(engine) as turn_db:
-            conv_row = turn_db.get(ConversationSession, session_id)
-            if conv_row is None or conv_row.user_id != user_id:
-                return
-            if settings.rate_limit_enabled:
-                websocket.app.state.rate_limiter.check(f"turn:{user_id}", limit=30, window_sec=60.0)
-            result = await orchestrator.execute_turn(
-                turn_db,
-                conv=conv_row,
-                audio_bytes=wav_bytes,
-                tts_speed=tts_speed,
-                on_stt=_on_stt,
-                on_llm=_on_llm,
-                on_tts_chunk=_on_tts,
-            )
-            await websocket.send_json({"type": "turn.done", "turn_id": result.turn.id, "latency_ms": result.latency_ms})
 
     async def _cancel_active() -> None:
         nonlocal active_turn_task
@@ -478,6 +436,59 @@ async def voice_websocket(websocket: WebSocket, session_id: str) -> None:
                 await active_turn_task
         active_turn_task = None
 
+    async def _run_buffered_turn(pcm_bytes: bytes) -> None:
+        if not pcm_bytes:
+            return
+        try:
+            arr = np.frombuffer(pcm_bytes, dtype=np.int16).astype(np.float32) / 32768.0
+            wav_bytes = pcm_float_to_wav_bytes(arr, sample_rate=16000)
+
+            async def _on_stt(transcript: Transcript, pron: PronunciationResult) -> None:
+                await websocket.send_json(
+                    {"type": "stt.final", "text": transcript.text, "pronunciation": pron.model_dump()}
+                )
+
+            async def _on_llm(reply: TutorReply) -> None:
+                await websocket.send_json({"type": "llm.reply", "reply": reply.model_dump()})
+
+            async def _on_tts(chunk_id: str, chunk: AudioChunk) -> None:
+                await websocket.send_json(
+                    {
+                        "type": "tts.chunk",
+                        "audio_id": chunk_id,
+                        "audio_url": f"/api/audio/{chunk_id}",
+                        "voice": chunk.voice,
+                        "provider": chunk.provider,
+                        "sample_rate": chunk.sample_rate,
+                        "text": chunk.text,
+                    }
+                )
+                await websocket.send_bytes(chunk.wav_bytes)
+
+            with Session(engine) as turn_db:
+                conv_row = turn_db.get(ConversationSession, session_id)
+                if conv_row is None or conv_row.user_id != user_id:
+                    return
+                if settings.rate_limit_enabled:
+                    websocket.app.state.rate_limiter.check(f"turn:{user_id}", limit=30, window_sec=60.0)
+                result = await orchestrator.execute_turn(
+                    turn_db,
+                    conv=conv_row,
+                    audio_bytes=wav_bytes,
+                    tts_speed=tts_speed,
+                    on_stt=_on_stt,
+                    on_llm=_on_llm,
+                    on_tts_chunk=_on_tts,
+                )
+                await websocket.send_json(
+                    {"type": "turn.done", "turn_id": result.turn.id, "latency_ms": result.latency_ms}
+                )
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:  # noqa: BLE001
+            with suppress(Exception):
+                await websocket.send_json({"type": "error", "detail": str(exc)})
+
     try:
         while True:
             message = await websocket.receive()
@@ -485,26 +496,50 @@ async def voice_websocket(websocket: WebSocket, session_id: str) -> None:
                 break
             raw_bytes = message.get("bytes")
             if raw_bytes is not None:
-                if len(pcm_buffer) + len(raw_bytes) > settings.max_audio_bytes:
-                    await websocket.send_json({"type": "error", "detail": "Audio buffer limit exceeded"})
-                    pcm_buffer.clear()
-                    vad_residual.clear()
+                if vad is None:
+                    if len(pcm_buffer) + len(raw_bytes) > settings.max_audio_bytes:
+                        await websocket.send_json({"type": "error", "detail": "Audio buffer limit exceeded"})
+                        pcm_buffer.clear()
+                        continue
+                    pcm_buffer.extend(raw_bytes)
                     continue
-                pcm_buffer.extend(raw_bytes)
-                if vad is not None:
-                    vad_residual.extend(raw_bytes)
-                    frame_bytes = 512 * 2  # 512 samples * int16
-                    while len(vad_residual) >= frame_bytes:
-                        frame_raw = bytes(vad_residual[:frame_bytes])
-                        del vad_residual[:frame_bytes]
-                        frame_f32 = np.frombuffer(frame_raw, dtype=np.int16).astype(np.float32) / 32768.0
-                        ev = vad.process_frame(frame_f32)
-                        if ev is not None and ev.event == "speech_end" and pcm_buffer:
+
+                vad_residual.extend(raw_bytes)
+                frame_bytes = 512 * 2  # 512 samples * int16
+                while len(vad_residual) >= frame_bytes:
+                    frame_raw = bytes(vad_residual[:frame_bytes])
+                    del vad_residual[:frame_bytes]
+                    frame_f32 = np.frombuffer(frame_raw, dtype=np.int16).astype(np.float32) / 32768.0
+                    ev = vad.process_frame(frame_f32)
+                    if ev is not None and ev.event == "speech_start":
+                        speech_active = True
+                        if active_turn_task is not None and not active_turn_task.done():
+                            await _cancel_active()
+                            await websocket.send_json({"type": "cancelled"})
+                        for rolled in pre_roll:
+                            if len(pcm_buffer) + len(rolled) <= settings.max_audio_bytes:
+                                pcm_buffer.extend(rolled)
+                        pre_roll.clear()
+
+                    if speech_active:
+                        if len(pcm_buffer) + len(frame_raw) > settings.max_audio_bytes:
+                            await websocket.send_json({"type": "error", "detail": "Audio buffer limit exceeded"})
+                            pcm_buffer.clear()
+                            pre_roll.clear()
+                            speech_active = False
+                            vad.reset()
+                            continue
+                        pcm_buffer.extend(frame_raw)
+                        if ev is not None and ev.event == "speech_end":
+                            speech_active = False
                             payload_pcm = bytes(pcm_buffer)
                             pcm_buffer.clear()
+                            pre_roll.clear()
                             vad.reset()
                             await _cancel_active()
                             active_turn_task = asyncio.create_task(_run_buffered_turn(payload_pcm))
+                    else:
+                        pre_roll.append(frame_raw)
                 continue
 
             raw_text = message.get("text")
@@ -514,16 +549,20 @@ async def voice_websocket(websocket: WebSocket, session_id: str) -> None:
                     continue
                 action = ctrl.get("type")
                 if action == "cancel":
+                    speech_active = False
                     pcm_buffer.clear()
                     vad_residual.clear()
+                    pre_roll.clear()
                     if vad is not None:
                         vad.reset()
                     await _cancel_active()
                     await websocket.send_json({"type": "cancelled"})
                 elif action == "end":
+                    speech_active = False
                     payload_pcm = bytes(pcm_buffer)
                     pcm_buffer.clear()
                     vad_residual.clear()
+                    pre_roll.clear()
                     if vad is not None:
                         vad.reset()
                     await _cancel_active()

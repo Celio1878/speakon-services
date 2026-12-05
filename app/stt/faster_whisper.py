@@ -48,6 +48,26 @@ def decode_audio_to_16k_mono(audio_bytes: bytes) -> np.ndarray:
     return np.concatenate(chunks, axis=0)
 
 
+def _get_free_vram_mb() -> float | None:
+    try:
+        import pynvml
+
+        pynvml.nvmlInit()
+        try:
+            handle = pynvml.nvmlDeviceGetHandleByIndex(0)
+            mem = pynvml.nvmlDeviceGetMemoryInfo(handle)
+            return float(mem.free) / (1024**2)
+        finally:
+            pynvml.nvmlShutdown()
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _is_cuda_memory_error(exc: BaseException) -> bool:
+    msg = str(exc).lower()
+    return "cuda" in msg and ("out of memory" in msg or "alloc" in msg or "failed with error" in msg)
+
+
 class FasterWhisperSTTProvider:
     """Local GPU/CPU STT backed by faster-whisper (CTranslate2)."""
 
@@ -57,16 +77,21 @@ class FasterWhisperSTTProvider:
         self._breaker = CircuitBreaker("stt:faster-whisper")
         self._models: dict[tuple[STTModelSize, str, str], Any] = {}
 
-    def _select_device_and_compute(self) -> tuple[str, str]:
+    def _select_device_and_compute(self, *, force_cpu: bool = False) -> tuple[str, str]:
+        if force_cpu:
+            return "cpu", "int8"
         configure_ai_runtime(self._settings)
         import ctranslate2
 
         if ctranslate2.get_cuda_device_count() > 0:
+            free_mb = _get_free_vram_mb()
+            if free_mb is not None and free_mb < 900.0:
+                return "cpu", "int8"
             return "cuda", "int8_float16"
         return "cpu", "int8"
 
-    def _get_model(self, model_size: STTModelSize) -> Any:
-        device, compute_type = self._select_device_and_compute()
+    def _get_model(self, model_size: STTModelSize, *, force_cpu: bool = False) -> Any:
+        device, compute_type = self._select_device_and_compute(force_cpu=force_cpu)
         cache_key = (model_size, device, compute_type)
         if cache_key not in self._models:
             from faster_whisper import WhisperModel
@@ -88,17 +113,25 @@ class FasterWhisperSTTProvider:
         audio_bytes: bytes,
         language_hint: str | None,
         model_size: STTModelSize,
+        *,
+        force_cpu: bool = False,
     ) -> Transcript:
         audio = decode_audio_to_16k_mono(audio_bytes)
-        model = self._get_model(model_size)
-        segments_iter, info = model.transcribe(
-            audio,
-            language=language_hint,
-            beam_size=1,
-            word_timestamps=True,
-            vad_filter=False,
-        )
-        segments = list(segments_iter)
+        try:
+            model = self._get_model(model_size, force_cpu=force_cpu)
+            segments_iter, info = model.transcribe(
+                audio,
+                language=language_hint,
+                beam_size=1,
+                word_timestamps=True,
+                vad_filter=False,
+            )
+            segments = list(segments_iter)
+        except RuntimeError as exc:
+            if not force_cpu and _is_cuda_memory_error(exc):
+                self._models.pop((model_size, "cuda", "int8_float16"), None)
+                return self._transcribe_sync(audio_bytes, language_hint, model_size, force_cpu=True)
+            raise
         texts: list[str] = []
         words: list[WordTiming] = []
         for seg in segments:

@@ -233,3 +233,32 @@ def test_delete_account_cascades_db_and_audio_files(tmp_path: Path) -> None:
     assert client.delete("/api/me", headers=headers).status_code == 204
     assert not user_audio_dir.exists()
     assert client.get("/api/me", headers=headers).status_code == 401
+
+
+def test_cors_and_pna_allow_localhost_3000_and_reject_untrusted_origin(tmp_path: Path) -> None:
+    app, _ = build_test_app(tmp_path)
+    client = TestClient(app)
+
+    for origin in ("http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:5173"):
+        preflight = client.options(
+            "/health/ready",
+            headers={
+                "Origin": origin,
+                "Access-Control-Request-Method": "GET",
+                "Access-Control-Request-Private-Network": "true",
+            },
+        )
+        assert preflight.status_code == 200
+        assert preflight.headers.get("access-control-allow-origin") == origin
+        assert preflight.headers.get("access-control-allow-private-network") == "true"
+
+    evil = client.options(
+        "/health/ready",
+        headers={
+            "Origin": "https://evil.example",
+            "Access-Control-Request-Method": "GET",
+            "Access-Control-Request-Private-Network": "true",
+        },
+    )
+    assert evil.status_code == 400
+    assert "access-control-allow-private-network" not in evil.headers
