@@ -42,13 +42,12 @@ async def test_retries_transient_error_then_succeeds() -> None:
     assert not breaker.is_open
 
 
-def test_faster_whisper_cuda_oom_falls_back_to_cpu() -> None:
+def test_faster_whisper_cuda_oom_falls_back_to_cpu(monkeypatch: pytest.MonkeyPatch) -> None:
     from types import SimpleNamespace
 
     import numpy as np
 
     from app.stt.faster_whisper import FasterWhisperSTTProvider
-    from app.tts.audio_utils import pcm_float_to_wav_bytes
 
     calls: list[bool] = []
 
@@ -64,6 +63,10 @@ def test_faster_whisper_cuda_oom_falls_back_to_cpu() -> None:
             info = SimpleNamespace(language="en", language_probability=0.99, duration=0.3)
             return [seg], info
 
+    monkeypatch.setattr(
+        "app.stt.faster_whisper.decode_audio_to_16k_mono",
+        lambda _raw: np.zeros(1600, dtype=np.float32),
+    )
     provider = FasterWhisperSTTProvider()
     provider._models[("small", "cuda", "int8_float16")] = _CudaOOMModel()
 
@@ -72,8 +75,7 @@ def test_faster_whisper_cuda_oom_falls_back_to_cpu() -> None:
         return _CpuFallbackModel() if force_cpu else _CudaOOMModel()
 
     provider._get_model = _stub_get_model  # type: ignore[method-assign]
-    wav = pcm_float_to_wav_bytes(np.zeros(1600, dtype=np.float32), sample_rate=16000)
-    transcript = provider._transcribe_sync(wav, "en", "small")
+    transcript = provider._transcribe_sync(b"RIFF-fake-wav", "en", "small")
     assert calls == [False, True]
     assert transcript.text == "hello"
     assert ("small", "cuda", "int8_float16") not in provider._models
