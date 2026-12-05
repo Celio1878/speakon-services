@@ -11,7 +11,7 @@ from uuid import NAMESPACE_URL, uuid5
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response, status
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import or_
 from sqlmodel import Session, col, select
 
@@ -53,7 +53,7 @@ def _get_tts(request: Request) -> TTSProvider:
 class LinguisticsAnalyzeRequest(BaseModel):
     """Input for deterministic Mandarin segmentation, OpenCC, Pinyin & sandhi analysis."""
 
-    text: str = Field(min_length=1, max_length=2000)
+    text: str = Field(min_length=1, max_length=5000)
 
 
 class StrokeMatchRequest(BaseModel):
@@ -87,6 +87,17 @@ class NuanceRequest(BaseModel):
     words: list[str] = Field(min_length=2, max_length=5)
     native_lang: str = Field(default="pt-BR", max_length=16)
     fast: bool = False
+
+    @field_validator("words")
+    @classmethod
+    def _validate_words(cls, values: list[str]) -> list[str]:
+        cleaned: list[str] = []
+        for word in values:
+            item = word.strip()
+            if not item or len(item) > 40:
+                raise ValueError("Each nuance word must be 1..40 non-empty characters")
+            cleaned.append(item)
+        return cleaned
 
 
 class ComposeRequest(BaseModel):
@@ -144,9 +155,9 @@ class SyncQueuedAIRequest(BaseModel):
 
     client_id: str | None = Field(default=None, max_length=64)
     kind: Literal["dissect", "nuance", "compose"]
-    text: str | None = None
-    words: list[str] = Field(default_factory=list)
-    native_lang: str = "pt-BR"
+    text: str | None = Field(default=None, max_length=1500)
+    words: list[str] = Field(default_factory=list, max_length=5)
+    native_lang: str = Field(default="pt-BR", max_length=16)
     hsk_level: int = Field(default=2, ge=1, le=6)
     fast: bool = False
 
@@ -180,9 +191,9 @@ class MandarinDeltaSyncRequest(BaseModel):
     """Idempotent batched delta sync request."""
 
     since: datetime | None = None
-    review_logs: list[SyncReviewLogItem] = Field(default_factory=list)
-    writing_attempts: list[SyncWritingAttemptItem] = Field(default_factory=list)
-    queued_ai_requests: list[SyncQueuedAIRequest] = Field(default_factory=list)
+    review_logs: list[SyncReviewLogItem] = Field(default_factory=list, max_length=500)
+    writing_attempts: list[SyncWritingAttemptItem] = Field(default_factory=list, max_length=500)
+    queued_ai_requests: list[SyncQueuedAIRequest] = Field(default_factory=list, max_length=20)
 
 
 @router.get("/foundations")
@@ -432,33 +443,42 @@ async def validate_stroke(
 @router.post("/dissect")
 async def ai_dissect_sentence(
     payload: DissectRequest,
+    request: Request,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
     llm: LLMProvider = Depends(_get_llm),
     settings: Settings = Depends(get_settings),
 ) -> dict[str, Any]:
     """Run Ollama Interactive Sentence Dissector with SQLite caching."""
-    return await dissect_sentence(
-        db,
-        llm,
-        user_id=user.id,
-        text=payload.text,
-        native_lang=payload.native_lang,
-        hsk_level=payload.hsk_level,
-        fast=payload.fast,
-        settings=settings,
-    )
+    if settings.rate_limit_enabled:
+        request.app.state.rate_limiter.check(f"mandarin_ai:{user.id}", limit=30, window_sec=60.0)
+    try:
+        return await dissect_sentence(
+            db,
+            llm,
+            user_id=user.id,
+            text=payload.text,
+            native_lang=payload.native_lang,
+            hsk_level=payload.hsk_level,
+            fast=payload.fast,
+            settings=settings,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
 
 
 @router.post("/nuance")
 async def ai_compare_nuance(
     payload: NuanceRequest,
+    request: Request,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
     llm: LLMProvider = Depends(_get_llm),
     settings: Settings = Depends(get_settings),
 ) -> dict[str, Any]:
     """Run Nuance & Usage Comparator checking curated DB pairs before local Ollama."""
+    if settings.rate_limit_enabled:
+        request.app.state.rate_limiter.check(f"mandarin_ai:{user.id}", limit=30, window_sec=60.0)
     try:
         return await compare_nuance(
             db,
@@ -476,33 +496,42 @@ async def ai_compare_nuance(
 @router.post("/compose")
 async def ai_coach_composition(
     payload: ComposeRequest,
+    request: Request,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
     llm: LLMProvider = Depends(_get_llm),
     settings: Settings = Depends(get_settings),
 ) -> dict[str, Any]:
     """Run Mandarin Composition Coach returning critique, natural rewrites, and cache."""
-    return await coach_composition(
-        db,
-        llm,
-        user_id=user.id,
-        text=payload.text,
-        native_lang=payload.native_lang,
-        hsk_level=payload.hsk_level,
-        fast=payload.fast,
-        settings=settings,
-    )
+    if settings.rate_limit_enabled:
+        request.app.state.rate_limiter.check(f"mandarin_ai:{user.id}", limit=30, window_sec=60.0)
+    try:
+        return await coach_composition(
+            db,
+            llm,
+            user_id=user.id,
+            text=payload.text,
+            native_lang=payload.native_lang,
+            hsk_level=payload.hsk_level,
+            fast=payload.fast,
+            settings=settings,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
 
 
 @router.post("/stories/generate")
 async def ai_generate_story(
     payload: StoryGenerateRequest,
+    request: Request,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
     llm: LLMProvider = Depends(_get_llm),
     settings: Settings = Depends(get_settings),
 ) -> dict[str, Any]:
     """Generate and validate an HSK-constrained graded Mandarin passage (out_of_level_ratio <= 0.05)."""
+    if settings.rate_limit_enabled:
+        request.app.state.rate_limiter.check(f"mandarin_ai:{user.id}", limit=30, window_sec=60.0)
     passage = await generate_graded_story(
         db,
         llm,

@@ -61,6 +61,14 @@ def init_db(engine: Engine) -> None:
     import app.mandarin.models  # noqa: F401
 
     SQLModel.metadata.create_all(engine)
+    url_str = str(engine.url)
+    if _is_sqlite_url(url_str) and ":memory:" not in url_str and os.name == "posix":
+        db_path = Path(url_str.removeprefix("sqlite:///"))
+        if db_path.is_file():
+            try:
+                os.chmod(db_path, 0o600)
+            except OSError:
+                pass
 
 
 def get_session_iter(engine: Engine) -> Iterator[Session]:

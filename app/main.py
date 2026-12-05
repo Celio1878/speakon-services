@@ -7,6 +7,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
 
+import httpx
 from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -25,6 +26,7 @@ from app.core.db import check_db_integrity, create_db_engine, ensure_secure_data
 from app.core.logging import configure_logging
 from app.core.middleware import PrivateNetworkAccessMiddleware, RequestIDMiddleware
 from app.core.rate_limit import SlidingWindowLimiter, limiter
+from app.core.resilience import ProviderError
 from app.llm.base import LLMProvider, ModelInfo
 from app.llm.ollama import OllamaLLMProvider
 from app.mandarin.router import router as mandarin_router
@@ -164,6 +166,15 @@ def create_app(
     application.state.rate_limiter = SlidingWindowLimiter()
     application.state.limiter = limiter
     application.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)  # type: ignore[arg-type]
+
+    @application.exception_handler(ProviderError)
+    @application.exception_handler(httpx.HTTPError)
+    @application.exception_handler(TimeoutError)
+    async def _provider_unavailable_handler(_request: Request, exc: Exception) -> JSONResponse:
+        return JSONResponse(
+            status_code=503,
+            content={"detail": str(exc), "error_code": "provider_unavailable"},
+        )
 
     # Starlette executes add_middleware in reverse registration order:
     # RequestIDMiddleware -> PrivateNetworkAccessMiddleware -> CORSMiddleware -> LANDeviceAuthMiddleware -> route.

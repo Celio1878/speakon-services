@@ -107,6 +107,12 @@ def create_backup(settings: Settings, output_path: Path | None = None) -> tuple[
         "created_at": datetime.now(UTC).isoformat(),
     }
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    if os.name == "posix":
+        for artifact in (dst_db, manifest_path):
+            try:
+                os.chmod(artifact, 0o600)
+            except OSError:
+                pass
     return dst_db, manifest_path
 
 
