@@ -1,0 +1,105 @@
+# Curated Confusable Mandarin Nuance & Pragmatics Catalog — Apache-2.0
+pairs:
+  - id: "renshi-zhidao-liaojie"
+    hsk_level: 2
+    words: ["认识", "知道", "了解"]
+    summary_en: "认识 (acquainted with person/char/place), 知道 (know a fact), 了解 (deeply understand)."
+    summary_pt: "认识 (conhecer pessoa/caractere/lugar), 知道 (saber um fato), 了解 (compreender profundamente)."
+    register_notes_en: "Never use 知道 for knowing a person directly; use 认识. Use 了解 when nuance, background, or context matters."
+    register_notes_pt: "Nunca use 知道 para conhecer alguém; use 认识. Use 了解 quando houver compreensão aprofundada ou contexto."
+    examples:
+      - zh: "我认识他，知道他住在哪儿，但不太了解他的工作。"
+        pinyin: "Wǒ rènshi tā, zhīdào tā zhù zài nǎr, dàn bú tài liǎojiě tā de gōngzuò."
+        en: "I know him and know where he lives, but do not deeply understand his work."
+        pt: "Eu o conheço e sei onde ele mora, mas não entendo bem o trabalho dele."
+
+  - id: "hui-neng-keyi"
+    hsk_level: 2
+    words: ["会", "能", "可以"]
+    summary_en: "会 (learned skill or high probability), 能 (physical/circumstantial capability), 可以 (permission or acceptable option)."
+    summary_pt: "会 (habilidade aprendida / probabilidade), 能 (capacidade física ou circunstancial), 可以 (permissão / opção aceitável)."
+    register_notes_en: "Polite permission requests use 可以吗; skills requiring practice (speaking Chinese, driving) take 会."
+    register_notes_pt: "Pedidos educados de permissão usam 可以吗; habilidades treinadas (falar mandarim, dirigir) pedem 会."
+    examples:
+      - zh: "我会说一点中文，今天能加班，可以帮你的忙。"
+        pinyin: "Wǒ huì shuō yìdiǎn Zhōngwén, jīntiān néng jiābān, kěyǐ bāng nǐ de máng."
+        en: "I can speak a bit of Chinese, I am able to work overtime today, and I can help you."
+        pt: "Eu sei falar um pouco de chinês, consigo fazer hora extra hoje e posso ajudar você."
+
+  - id: "yidianr-youdianr"
+    hsk_level: 2
+    words: ["一点儿", "有点儿"]
+    summary_en: "一点儿 follows verbs/adjectives neutrally; 有点儿 precedes adjectives with an unwanted or mild complaint tone."
+    summary_pt: "一点儿 vai após o verbo/adjetivo de modo neutro; 有点儿 precede o adjetivo com leve tom de ressalva/desconforto."
+    register_notes_en: "Use Adjective + 一点儿 for gentle requests ('cheaper please'); reserve 有点儿 + Adjective for 'a bit too...' complaints."
+    register_notes_pt: "Use Adjetivo + 一点儿 em pedidos gentis ('mais barato, por favor'); use 有点儿 + Adjetivo para queixas leves."
+    examples:
+      - zh: "这件衣服有点儿贵，能便宜一点儿吗？"
+        pinyin: "Zhè jiàn yīfu yǒudiǎnr guì, néng piányi yìdiǎnr ma?"
+        en: "This piece of clothing is a bit pricey—could it be a little cheaper?"
+        pt: "Esta roupa está meio cara — dá para ficar um pouco mais barata?"
+
+  - id: "haishi-huozhe"
+    hsk_level: 2
+    words: ["还是", "或者"]
+    summary_en: "还是 joins choices in direct or indirect questions (and also means 'still'); 或者 gives alternatives in declarative statements."
+    summary_pt: "还是 liga alternativas em perguntas diretas ou indiretas ('ou'); 或者 expressa opções em afirmações declarativas."
+    register_notes_en: "Remember indirect uncertainty statements like 'I do not know whether A or B' still use 还是!"
+    register_notes_pt: "Frases de dúvida indireta ('não sei se A ou B') ainda usam 还是 em mandarim!"
+    examples:
+      - zh: "你想喝茶还是喝咖啡？茶或者水都可以。"
+        pinyin: "Nǐ xiǎng hē chá háishi hē kāfēi? Chá huòzhě shuǐ dōu kěyǐ."
+        en: "Would you like tea or coffee? Either tea or water is fine."
+        pt: "Você prefere chá ou café? Chá ou água servem."
+
+  - id: "jiu-cai"
+    hsk_level: 3
+    words: ["就", "才"]
+    summary_en: "就 stresses an action happening sooner/easier than expected (often + 了); 才 stresses lateness or hard effort (no 了!)."
+    summary_pt: "就 destaca rapidez/facilidade acima do esperado (comum com 了); 才 destaca atraso, demora ou condição exigente (sem 了!)."
+    register_notes_en: "Both stand directly after time expressions before the verb—only speaker attitude swaps."
+    register_notes_pt: "Ambos vêm logo após o tempo antes do verbo—apenas a avaliação subjetiva muda."
+    examples:
+      - zh: "他七点就到了，我八点才到。"
+        pinyin: "Tā qī diǎn jiù dào le, wǒ bā diǎn cái dào."
+        en: "He already arrived at seven; I did not arrive until eight."
+        pt: "Ele já chegou às sete; eu só cheguei às oito."
+
+  - id: "kan-kanjian-kandao"
+    hsk_level: 2
+    words: ["看", "看见", "看到"]
+    summary_en: "看 is the deliberate act of looking; 看见 stresses visual perception hitting your eyes; 看到 highlights spotting/reaching visually."
+    summary_pt: "看 é a ação de olhar/ler; 看见 enfatiza a percepção visual; 看到 destaca avistar ou alcançar um ponto visual."
+    register_notes_en: "You cannot say 看了你 meaning 'caught sight of you'—you must attach 见 or 到."
+    register_notes_pt: "Não use 看 sozinho para dizer 'vi você passando'—anexe 见 ou 到 como complemento resultativo."
+    examples:
+      - zh: "我看了半天，终于看到他了。"
+        pinyin: "Wǒ kàn le bàntiān, zhōngyú kàndào tā le."
+        en: "I looked for a long time and finally spotted him."
+        pt: "Olhei bastante e finalmente consegui vê-lo."
+
+  - id: "gang-gangcai"
+    hsk_level: 3
+    words: ["刚", "刚才"]
+    summary_en: "刚 is an adverb right before the verb ('just now' relative to speaker time); 刚才 is a time noun ('moments ago', fixed before now)."
+    summary_pt: "刚 é advérbio colado ao verbo ('recém'); 刚才 é substantivo temporal ('há pouco', refere-se sempre ao momento imediato anterior)."
+    register_notes_en: "刚才 can stand before the subject and cannot follow 不; 刚 goes after the subject and allows negative comparisons."
+    register_notes_pt: "刚才 pode preceder o sujeito e não vai após 不; 刚 vem depois do sujeito e aceita cláusulas negativas depois."
+    examples:
+      - zh: "刚才他还在，怎么刚出门就不见了？"
+        pinyin: "Gāngcái tā hái zài, zěnme gāng chūmén jiù bújiàn le?"
+        en: "He was still here a moment ago—how did he disappear as soon as he stepped out?"
+        pt: "Ele estava aqui agora há pouco; como sumiu logo depois de sair?"
+
+  - id: "bang-bangmang"
+    hsk_level: 2
+    words: ["帮", "帮忙"]
+    summary_en: "帮 takes a person or task object directly (帮我); 帮忙 is a separable verb-object pair that cannot take a direct person object."
+    summary_pt: "帮 aceita objeto direto logo após (帮我); 帮忙 é verbo-objeto separável e não aceita objeto pessoal direto após 忙."
+    register_notes_en: "To insert a person into 帮忙, place them between 帮 and 忙: 帮我一个忙."
+    register_notes_pt: "Para inserir a pessoa dentro de 帮忙, quebre o composto: 帮我个忙."
+    examples:
+      - zh: "请你帮我拿一下行李，谢谢你的帮忙！"
+        pinyin: "Qǐng nǐ bāng wǒ ná yíxià xíngli, xièxie nǐ de bāngmáng!"
+        en: "Please help me carry the luggage; thank you for your help!"
+        pt: "Por favor, me ajude a segurar a bagagem; obrigado pela ajuda!"

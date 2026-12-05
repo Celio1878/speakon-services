@@ -1,0 +1,226 @@
+# Core Kangxi Semantic Radicals with EN / PT-BR Guides — Apache-2.0
+radicals:
+  - radical: "人"
+    kangxi_number: 9
+    pinyin: "rén"
+    meaning_en: "person, human"
+    meaning_pt: "pessoa, ser humano"
+    stroke_count: 2
+    example_chars: ["他", "你", "们", "做", "休"]
+  - radical: "亻"
+    kangxi_number: 9
+    pinyin: "dānrénpáng"
+    meaning_en: "person (left-side variant)"
+    meaning_pt: "pessoa (variante lateral esquerda)"
+    stroke_count: 2
+    example_chars: ["你", "他", "住", "体", "信"]
+  - radical: "口"
+    kangxi_number: 30
+    pinyin: "kǒu"
+    meaning_en: "mouth, speech, eating"
+    meaning_pt: "boca, fala, comer"
+    stroke_count: 3
+    example_chars: ["吃", "喝", "叫", "问", "吗"]
+  - radical: "女"
+    kangxi_number: 38
+    pinyin: "nǚ"
+    meaning_en: "woman, family, beauty"
+    meaning_pt: "mulher, família"
+    stroke_count: 3
+    example_chars: ["好", "妈", "姐", "妹", "她"]
+  - radical: "子"
+    kangxi_number: 39
+    pinyin: "zǐ"
+    meaning_en: "child, small thing"
+    meaning_pt: "criança, filho"
+    stroke_count: 3
+    example_chars: ["好", "学", "字", "孩", "孝"]
+  - radical: "宀"
+    kangxi_number: 40
+    pinyin: "bǎogàir"
+    meaning_en: "roof, house, shelter"
+    meaning_pt: "telhado, casa, abrigo"
+    stroke_count: 3
+    example_chars: ["家", "安", "室", "字", "客"]
+  - radical: "心"
+    kangxi_number: 61
+    pinyin: "xīn"
+    meaning_en: "heart, emotion, thought"
+    meaning_pt: "coração, emoção, pensamento"
+    stroke_count: 4
+    example_chars: ["想", "忘", "急", "感", "恩"]
+  - radical: "忄"
+    kangxi_number: 61
+    pinyin: "shùxīnpáng"
+    meaning_en: "heart / emotion (left-side variant)"
+    meaning_pt: "coração / emoção (variante lateral)"
+    stroke_count: 3
+    example_chars: ["快", "慢", "忙", "情", "懂"]
+  - radical: "手"
+    kangxi_number: 64
+    pinyin: "shǒu"
+    meaning_en: "hand"
+    meaning_pt: "mão"
+    stroke_count: 4
+    example_chars: ["拿", "掌", "拳"]
+  - radical: "扌"
+    kangxi_number: 64
+    pinyin: "tíshǒupáng"
+    meaning_en: "hand action (left-side variant)"
+    meaning_pt: "ação com a mão (variante lateral)"
+    stroke_count: 3
+    example_chars: ["打", "找", "把", "拉", "推"]
+  - radical: "日"
+    kangxi_number: 72
+    pinyin: "rì"
+    meaning_en: "sun, day, time"
+    meaning_pt: "sol, dia, tempo"
+    stroke_count: 4
+    example_chars: ["明", "时", "早", "晚", "晴"]
+  - radical: "月"
+    kangxi_number: 74
+    pinyin: "yuè"
+    meaning_en: "moon, month, body/flesh"
+    meaning_pt: "lua, mês, corpo/carne"
+    stroke_count: 4
+    example_chars: ["明", "期", "朋", "脸", "脚"]
+  - radical: "木"
+    kangxi_number: 75
+    pinyin: "mù"
+    meaning_en: "tree, wood, wooden object"
+    meaning_pt: "árvore, madeira"
+    stroke_count: 4
+    example_chars: ["桌", "椅", "本", "杯", "林"]
+  - radical: "水"
+    kangxi_number: 85
+    pinyin: "shuǐ"
+    meaning_en: "water, liquid"
+    meaning_pt: "água, líquido"
+    stroke_count: 4
+    example_chars: ["永", "泉", "冰"]
+  - radical: "氵"
+    kangxi_number: 85
+    pinyin: "sāndiǎnshuǐ"
+    meaning_en: "water / fluid (three drops)"
+    meaning_pt: "água / líquido (três gotas)"
+    stroke_count: 3
+    example_chars: ["河", "海", "洗", "酒", "汉"]
+  - radical: "火"
+    kangxi_number: 86
+    pinyin: "huǒ"
+    meaning_en: "fire, heat, cooking"
+    meaning_pt: "fogo, calor, cozinhar"
+    stroke_count: 4
+    example_chars: ["灯", "烧", "烤", "热", "点"]
+  - radical: "目"
+    kangxi_number: 109
+    pinyin: "mù"
+    meaning_en: "eye, seeing"
+    meaning_pt: "olho, visão"
+    stroke_count: 5
+    example_chars: ["看", "眼", "睡", "盯"]
+  - radical: "示"
+    kangxi_number: 113
+    pinyin: "shì"
+    meaning_en: "ritual, blessing, spiritual (礻)"
+    meaning_pt: "ritual, bênção, sagrado (礻)"
+    stroke_count: 5
+    example_chars: ["神", "祝", "礼", "社", "票"]
+  - radical: "禾"
+    kangxi_number: 115
+    pinyin: "hé"
+    meaning_en: "grain, harvest, season"
+    meaning_pt: "grão, colheita, estação"
+    stroke_count: 5
+    example_chars: ["秋", "种", "科", "租", "积"]
+  - radical: "竹"
+    kangxi_number: 118
+    pinyin: "zhú"
+    meaning_en: "bamboo, stationery, flute (⺮)"
+    meaning_pt: "bambu, papelaria, flauta (⺮)"
+    stroke_count: 6
+    example_chars: ["笔", "笑", "筷", "等", "简"]
+  - radical: "米"
+    kangxi_number: 119
+    pinyin: "mǐ"
+    meaning_en: "rice, grain, granular"
+    meaning_pt: "arroz, grão"
+    stroke_count: 6
+    example_chars: ["粉", "粮", "糖", "精"]
+  - radical: "糸"
+    kangxi_number: 120
+    pinyin: "mì"
+    meaning_en: "silk, thread, ties (纟)"
+    meaning_pt: "seda, fio, conexão (纟)"
+    stroke_count: 6
+    example_chars: ["红", "绿", "练", "给", "结"]
+  - radical: "耳"
+    kangxi_number: 128
+    pinyin: "ěr"
+    meaning_en: "ear, listening"
+    meaning_pt: "orelha, audição"
+    stroke_count: 6
+    example_chars: ["听", "聪", "聊", "职"]
+  - radical: "艹"
+    kangxi_number: 140
+    pinyin: "cǎozìtóu"
+    meaning_en: "grass, plant, flower"
+    meaning_pt: "planta, erva, flor"
+    stroke_count: 3
+    example_chars: ["草", "花", "茶", "菜", "药"]
+  - radical: "訁"
+    kangxi_number: 149
+    pinyin: "yánzìpáng"
+    meaning_en: "words, speech, language (讠)"
+    meaning_pt: "palavra, fala, idioma (讠)"
+    stroke_count: 2
+    example_chars: ["说", "话", "语", "读", "请"]
+  - radical: "贝"
+    kangxi_number: 154
+    pinyin: "bèi"
+    meaning_en: "shellfish, ancient currency, value"
+    meaning_pt: "concha, moeda antiga, valor"
+    stroke_count: 4
+    example_chars: ["买", "卖", "贵", "财", "费"]
+  - radical: "足"
+    kangxi_number: 157
+    pinyin: "zú"
+    meaning_en: "foot, walking, jumping (⻊)"
+    meaning_pt: "pé, caminhar, pular (⻊)"
+    stroke_count: 7
+    example_chars: ["跑", "跳", "路", "踢", "跟"]
+  - radical: "车"
+    kangxi_number: 159
+    pinyin: "chē"
+    meaning_en: "cart, vehicle, wheel"
+    meaning_pt: "carro, veículo, roda"
+    stroke_count: 4
+    example_chars: ["轻", "较", "转", "轮", "辆"]
+  - radical: "辶"
+    kangxi_number: 162
+    pinyin: "zǒuzhīpáng"
+    meaning_en: "walking, road, distance"
+    meaning_pt: "caminho, movimento, distância"
+    stroke_count: 3
+    example_chars: ["这", "那", "远", "近", "进"]
+  - radical: "金"
+    kangxi_number: 167
+    pinyin: "jīn"
+    meaning_en: "metal, gold, money (钅)"
+    meaning_pt: "metal, ouro, dinheiro (钅)"
+    stroke_count: 8
+    example_chars: ["钱", "银", "铁", "错", "钟"]
+  - radical: "门"
+    kangxi_number: 169
+    pinyin: "mén"
+    meaning_en: "door, gate, opening"
+    meaning_pt: "porta, portão"
+    stroke_count: 3
+    example_chars: ["问", "间", "关", "开", "闻"]
+  - radical: "食"
+    kangxi_number: 184
+    pinyin: "shí"
+    meaning_en: "food, eating (饣)"
+    meaning_pt: "comida, refeição (饣)"
+    stroke_count: 9
+    example_chars: ["饭", "馆", "饿", "饮", "饼"]

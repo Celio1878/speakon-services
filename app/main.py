@@ -27,6 +27,8 @@ from app.core.middleware import PrivateNetworkAccessMiddleware, RequestIDMiddlew
 from app.core.rate_limit import SlidingWindowLimiter, limiter
 from app.llm.base import LLMProvider, ModelInfo
 from app.llm.ollama import OllamaLLMProvider
+from app.mandarin.router import router as mandarin_router
+from app.mandarin.seeder import seed_mandarin_curriculum
 from app.pairing.router import router as pairing_router
 from app.pipeline.audio_store import LocalAudioStore
 from app.pipeline.orchestrator import VoiceTurnOrchestrator
@@ -115,6 +117,7 @@ def create_app(
         init_db(engine)
         with Session(engine) as db:
             seed_roleplays(db)
+            seed_mandarin_curriculum(db)
 
     active_stt: STTProvider = stt_provider or FasterWhisperSTTProvider(cfg)
     active_llm: LLMProvider = llm_provider or OllamaLLMProvider(cfg)
@@ -222,6 +225,7 @@ def create_app(
     application.include_router(sessions_router)
     application.include_router(analytics_router)
     application.include_router(pairing_router)
+    application.include_router(mandarin_router)
 
     return application
 

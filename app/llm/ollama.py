@@ -9,7 +9,7 @@ import httpx
 
 from app.core.config import Settings, get_settings
 from app.core.resilience import CircuitBreaker, run_with_resilience
-from app.llm.base import ChatMessage, ModelInfo, TutorReply
+from app.llm.base import ChatMessage, ModelInfo, TModel, TutorReply
 from app.llm.pinyin import enrich_mandarin_reply
 
 
@@ -85,13 +85,14 @@ class OllamaLLMProvider:
         model: str,
         think: bool,
         schema: dict[str, Any],
+        num_predict: int = 180,
     ) -> str:
         body: dict[str, Any] = {
             "model": model,
             "messages": [m.model_dump() for m in messages],
             "stream": False,
             "format": schema,
-            "options": {"num_ctx": 4096, "temperature": 0.6, "num_predict": 180},
+            "options": {"num_ctx": 4096, "temperature": 0.6, "num_predict": num_predict},
         }
         if "qwen" in model.lower():
             body["think"] = think
@@ -141,14 +142,62 @@ class OllamaLLMProvider:
             parsed = enrich_mandarin_reply(parsed)
         return parsed
 
+    async def chat_json(
+        self,
+        messages: list[ChatMessage],
+        response_model: type[TModel],
+        *,
+        model: str | None = None,
+        think: bool = False,
+        num_predict: int = 700,
+    ) -> TModel:
+        """Send structured JSON prompt to Ollama with schema validation and 1 repair retry."""
+        selected_model = model or self._settings.llm_deep_model
+        schema = response_model.model_json_schema()
+        raw = await self._raw_chat(
+            messages,
+            model=selected_model,
+            think=think,
+            schema=schema,
+            num_predict=num_predict,
+        )
+        parsed = _parse_json_model(raw, response_model)
+        if parsed is None:
+            repair_messages = [
+                ChatMessage(
+                    role="system",
+                    content=(
+                        "Convert the following text into valid JSON strictly matching this JSON Schema: "
+                        f"{json.dumps(schema)}"
+                    ),
+                ),
+                ChatMessage(role="user", content=raw[:3000]),
+            ]
+            repaired_raw = await self._raw_chat(
+                repair_messages,
+                model=selected_model,
+                think=False,
+                schema=schema,
+                num_predict=num_predict,
+            )
+            parsed = _parse_json_model(repaired_raw, response_model)
+            if parsed is None:
+                raise ValueError(f"Ollama returned invalid JSON for {response_model.__name__}")
+        return parsed
 
-def _parse_tutor_reply(raw: str) -> TutorReply | None:
-    """Parse JSON string into TutorReply, stripping markdown fences if present."""
+
+def _parse_json_model(raw: str, model_cls: type[TModel]) -> TModel | None:
+    """Parse JSON string into `model_cls`, stripping markdown fences if present."""
     cleaned = raw.strip()
     if cleaned.startswith("```"):
         lines = cleaned.splitlines()
         cleaned = "\n".join(line for line in lines if not line.strip().startswith("```")).strip()
     try:
-        return TutorReply.model_validate_json(cleaned)
+        return model_cls.model_validate_json(cleaned)
     except Exception:  # noqa: BLE001
         return None
+
+
+def _parse_tutor_reply(raw: str) -> TutorReply | None:
+    """Parse JSON string into TutorReply, stripping markdown fences if present."""
+    return _parse_json_model(raw, TutorReply)

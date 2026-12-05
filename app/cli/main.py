@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Literal
 
 import segno
 import typer
@@ -14,6 +15,8 @@ from app.cli.doctor import main as run_doctor
 from app.core.config import get_settings
 from app.core.db import create_db_engine, init_db
 from app.db.models import User, UserSettings
+from app.mandarin.offline_pack import build_mandarin_pack
+from app.mandarin.seeder import seed_mandarin_curriculum, seed_mandarin_datasets
 from app.pairing.router import create_pairing_challenge
 from app.sessions.seeds import seed_roleplays
 
@@ -48,13 +51,49 @@ def serve(
 
 @cli.command()
 def seed() -> None:
-    """Idempotently seed Tier 1 and Tier 2 roleplay presets."""
+    """Idempotently seed Tier 1 and Tier 2 roleplay presets and Mandarin Studio curriculum."""
     settings = get_settings()
     engine = create_db_engine(settings)
     init_db(engine)
     with Session(engine) as db:
         inserted = seed_roleplays(db)
-    typer.echo(f"Seeded {inserted} roleplay presets.")
+        mandarin_counts = seed_mandarin_curriculum(db)
+    typer.echo(f"Seeded {inserted} roleplay presets and Mandarin curriculum: {mandarin_counts}.")
+
+
+@cli.command("seed-mandarin")
+def seed_mandarin(
+    datasets_dir: Path = typer.Option(Path("./datasets"), "--datasets-dir", help="Downloaded datasets folder."),
+) -> None:
+    """Seed Mandarin curriculum YAML plus downloaded open-source datasets into SQLite."""
+    settings = get_settings()
+    engine = create_db_engine(settings)
+    init_db(engine)
+    with Session(engine) as db:
+        curr = seed_mandarin_curriculum(db)
+        ds = seed_mandarin_datasets(db, datasets_dir)
+    typer.echo(f"Mandarin curriculum: {curr}")
+    typer.echo(f"Mandarin datasets: {ds}")
+
+
+@cli.command("build-pack")
+def build_pack(
+    tier: Literal["starter", "full"] = typer.Option("starter", "--tier", help="Pack tier: starter (HSK 1-2) or full."),
+    output: Path | None = typer.Option(None, "--output", help="Optional destination SQLite pack path."),
+) -> None:
+    """Export standalone checksummed SQLite pack for offline Web/Mobile use."""
+    import json
+
+    settings = get_settings()
+    engine = create_db_engine(settings)
+    init_db(engine)
+    with Session(engine) as db:
+        seed_mandarin_curriculum(db)
+    target = output or (
+        settings.data_dir / "mandarin_packs" / ("starter_hsk12.sqlite" if tier == "starter" else "full_mandarin.sqlite")
+    )
+    manifest = build_mandarin_pack(engine, target, tier=tier)
+    typer.echo(json.dumps(manifest, indent=2, ensure_ascii=False))
 
 
 @cli.command()

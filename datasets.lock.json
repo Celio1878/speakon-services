@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-04",
+  "datasets": {
+    "makemeahanzi_dictionary": {
+      "url": "https://raw.githubusercontent.com/skishore/makemeahanzi/bddc96d41bef78427ed0e034e9f7e31d71fd1b92/dictionary.txt",
+      "filename": "makemeahanzi_dictionary.txt",
+      "commit": "bddc96d41bef78427ed0e034e9f7e31d71fd1b92",
+      "license": "LGPL-3.0-or-later",
+      "sha256": "744bb05d5b0742e9ee35c37791f94d56a173349b3367569e7ca11e510364d203"
+    },
+    "makemeahanzi_graphics": {
+      "url": "https://raw.githubusercontent.com/skishore/makemeahanzi/bddc96d41bef78427ed0e034e9f7e31d71fd1b92/graphics.txt",
+      "filename": "makemeahanzi_graphics.txt",
+      "commit": "bddc96d41bef78427ed0e034e9f7e31d71fd1b92",
+      "license": "Arphic-Public-License",
+      "sha256": "a28c478b5178e98f67f510b2d52fde08a69dc664654ef43498253b9b764d46ee"
+    },
+    "complete_hsk_vocabulary": {
+      "url": "https://raw.githubusercontent.com/drkameleon/complete-hsk-vocabulary/7ac65bf1a6387d35f1ade478906172a19311c7f9/complete.json",
+      "filename": "complete_hsk.json",
+      "commit": "7ac65bf1a6387d35f1ade478906172a19311c7f9",
+      "license": "MIT",
+      "sha256": "c869a0ce353279c9333d9b42c31fc3549785e8b40673dab57ee42bc99cd14131"
+    },
+    "cc_cedict": {
+      "url": "https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz",
+      "filename": "cedict_1_0_ts_utf-8_mdbg.txt.gz",
+      "rolling_snapshot_date": "2026-12-04",
+      "license": "CC-BY-SA-4.0",
+      "sha256": "998641fb0f9cffc53d8d10c7000e3b83f67311c9ccfa3e3c7378fff960afd5c5"
+    }
+  }
+}

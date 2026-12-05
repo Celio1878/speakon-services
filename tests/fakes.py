@@ -6,7 +6,7 @@ from collections.abc import AsyncIterator
 
 import numpy as np
 
-from app.llm.base import ChatMessage, ModelInfo, TutorReply
+from app.llm.base import ChatMessage, ModelInfo, TModel, TutorReply
 from app.llm.pinyin import enrich_mandarin_reply
 from app.stt.base import STTModelSize, Transcript, WordTiming
 from app.tts.audio_utils import pcm_float_to_wav_bytes
@@ -71,6 +71,112 @@ class FakeLLMProvider:
             reply="That sounds great! Tell me more about your day.",
             translation="Isso parece ótimo! Me conte mais sobre o seu dia.",
         )
+
+    async def chat_json(
+        self,
+        messages: list[ChatMessage],
+        response_model: type[TModel],
+        *,
+        model: str | None = None,
+        think: bool = False,
+        num_predict: int = 700,
+    ) -> TModel:
+        """Return deterministic Pydantic JSON fixtures for Mandarin AI tests."""
+        name = response_model.__name__
+        user_prompt = next((m.content for m in messages if m.role == "user"), "")
+        if name == "SentenceDissectionResult":
+            return response_model.model_validate(
+                {
+                    "sentence": "我在家喝热茶。",
+                    "literal_gloss": "I at home drink hot tea.",
+                    "natural_translation": "Eu bebo chá quente em casa.",
+                    "syntax_summary": "Subject + 在 Place + Verb + Object word order.",
+                    "particle_rationale": "在 introduces location before the verb 喝.",
+                    "segments": [
+                        {"word": "我", "pinyin": "wǒ", "role": "Subject", "gloss": "I"},
+                        {"word": "在家", "pinyin": "zài jiā", "role": "Location", "gloss": "at home"},
+                        {"word": "喝", "pinyin": "hē", "role": "Verb", "gloss": "drink"},
+                        {"word": "热茶", "pinyin": "rè chá", "role": "Object", "gloss": "hot tea"},
+                    ],
+                    "grammar_rule_ids": ["hsk1-zai-location"],
+                }
+            )
+        if name == "NuanceComparisonResult":
+            return response_model.model_validate(
+                {
+                    "words": ["帮", "帮忙"],
+                    "summary": "帮 takes a direct person object while 帮忙 is separable.",
+                    "register_notes": "Spoken conversational Mandarin prefers 帮我个忙.",
+                    "cultural_pragmatics": "Adding 一下 softens requests warmly.",
+                    "profiles": [
+                        {
+                            "word": "帮",
+                            "pinyin": "bāng",
+                            "core_meaning": "to help someone",
+                            "usage_register": "spoken",
+                            "grammar_pattern": "帮 + Person + Verb",
+                            "when_to_use": "When mentioning who receives help directly.",
+                        },
+                        {
+                            "word": "帮忙",
+                            "pinyin": "bāngmáng",
+                            "core_meaning": "to lend a hand",
+                            "usage_register": "spoken",
+                            "grammar_pattern": "帮 + (Person) + 忙",
+                            "when_to_use": "When 'help' stands alone without a direct person object after 忙.",
+                        },
+                    ],
+                    "examples": [
+                        {
+                            "zh": "请帮我看一下。",
+                            "pinyin": "Qǐng bāng wǒ kàn yíxià.",
+                            "translation": "Please help me take a look.",
+                            "highlighted_word": "帮",
+                        }
+                    ],
+                }
+            )
+        if name == "CompositionCoachResult":
+            return response_model.model_validate(
+                {
+                    "original": user_prompt,
+                    "corrected": "昨天我在家喝茶。",
+                    "natural_native": "昨天我在家泡了一杯热茶。",
+                    "score": 88,
+                    "grammar_feedback": "Place time and location phrases before the verb.",
+                    "register_feedback": "Conversational and polite.",
+                    "rewrites": [
+                        {
+                            "style": "natural",
+                            "zh": "昨天我在家泡了一杯热茶。",
+                            "pinyin": "Zuótiān wǒ zài jiā pào le yì bēi rè chá.",
+                            "explanation": "泡茶 sounds idiomatic for brewing tea.",
+                        }
+                    ],
+                }
+            )
+        if name == "GradedStoryDraft":
+            return response_model.model_validate(
+                {
+                    "title_zh": "早上的茶",
+                    "title_translation": "Morning Tea",
+                    "sentences": [
+                        {
+                            "simplified": "今天早上天气很好。",
+                            "translation": "The weather is nice this morning.",
+                        },
+                        {
+                            "simplified": "我在家喝热茶。",
+                            "translation": "I drink hot tea at home.",
+                        },
+                        {
+                            "simplified": "我的朋友来看书。",
+                            "translation": "My friend comes to read.",
+                        },
+                    ],
+                }
+            )
+        raise ValueError(f"Unsupported chat_json response model in FakeLLMProvider: {name}")
 
 
 class FakeTTSProvider:

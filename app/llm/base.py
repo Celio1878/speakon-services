@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
-from typing import Literal, Protocol
+from typing import Literal, Protocol, TypeVar
 
 from pydantic import BaseModel, Field
+
+TModel = TypeVar("TModel", bound=BaseModel)
 
 
 class TutorCorrection(BaseModel):
@@ -67,4 +69,16 @@ class LLMProvider(Protocol):
         think: bool = False,
     ) -> TutorReply:
         """Generate a validated structured TutorReply."""
+        ...
+
+    async def chat_json(
+        self,
+        messages: list[ChatMessage],
+        response_model: type[TModel],
+        *,
+        model: str | None = None,
+        think: bool = False,
+        num_predict: int = 700,
+    ) -> TModel:
+        """Generate a validated structured Pydantic response for JSON engines."""
         ...

@@ -7,6 +7,7 @@ from logging.config import fileConfig
 from sqlmodel import SQLModel
 
 import app.db.models  # noqa: F401
+import app.mandarin.models  # noqa: F401
 from alembic import context
 from app.core.config import get_settings
 from app.core.db import create_db_engine

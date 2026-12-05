@@ -24,6 +24,10 @@ dependencies = [
     "nvidia-ml-py>=12.560.30",
     "pypinyin>=0.53.0",
     "numpy>=2.0.0",
+    "jieba>=0.42.1",
+    "opencc-python-reimplemented>=0.1.7",
+    "fsrs>=4.0.0",
+    "pyyaml>=6.0.2",
 ]
 
 [project.optional-dependencies]
@@ -44,6 +48,8 @@ dev = [
     "pytest-cov>=5.0.0",
     "ruff>=0.7.0",
     "mypy>=1.13.0",
+    "hypothesis>=6.120.0",
+    "types-PyYAML>=6.0.12",
 ]
 
 [project.scripts]
@@ -73,6 +79,9 @@ pythonpath = ["."]
 markers = [
     "gpu: tests requiring local CUDA GPU and AI model weights",
 ]
+filterwarnings = [
+    "ignore:pkg_resources is deprecated:UserWarning",
+]
 
 [tool.ruff]
 line-length = 120
@@ -101,5 +110,8 @@ module = [
     "torch.*",
     "slowapi.*",
     "segno.*",
+    "jieba.*",
+    "opencc.*",
+    "fsrs.*",
 ]
 ignore_missing_imports = true

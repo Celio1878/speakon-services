@@ -103,6 +103,40 @@
         "title": "Body_submit_turn_api_sessions__session_id__turn_post",
         "type": "object"
       },
+      "ComposeRequest": {
+        "description": "Composition Coach payload.",
+        "properties": {
+          "fast": {
+            "default": false,
+            "title": "Fast",
+            "type": "boolean"
+          },
+          "hsk_level": {
+            "default": 2,
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "title": "Hsk Level",
+            "type": "integer"
+          },
+          "native_lang": {
+            "default": "pt-BR",
+            "maxLength": 16,
+            "title": "Native Lang",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 1500,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "ComposeRequest",
+        "type": "object"
+      },
       "CorrectionResponse": {
         "description": "Persisted inline grammar correction.",
         "properties": {
@@ -226,6 +260,40 @@
         "title": "DailySpeakingItem",
         "type": "object"
       },
+      "DissectRequest": {
+        "description": "Sentence Dissector payload.",
+        "properties": {
+          "fast": {
+            "default": false,
+            "title": "Fast",
+            "type": "boolean"
+          },
+          "hsk_level": {
+            "default": 2,
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "title": "Hsk Level",
+            "type": "integer"
+          },
+          "native_lang": {
+            "default": "pt-BR",
+            "maxLength": 16,
+            "title": "Native Lang",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "DissectRequest",
+        "type": "object"
+      },
       "EmailOtpStartRequest": {
         "description": "Request to start passwordless Email OTP login.",
         "properties": {
@@ -283,6 +351,79 @@
         "title": "EmailOtpVerifyRequest",
         "type": "object"
       },
+      "FSRSReviewLogRequest": {
+        "description": "Idempotent review log submission.",
+        "properties": {
+          "hsk_level": {
+            "default": 1,
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "title": "Hsk Level",
+            "type": "integer"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "item_type": {
+            "default": "hanzi",
+            "enum": [
+              "hanzi",
+              "writing",
+              "vocab",
+              "grammar",
+              "nuance"
+            ],
+            "title": "Item Type",
+            "type": "string"
+          },
+          "rating": {
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Rating",
+            "type": "integer"
+          },
+          "review_duration_ms": {
+            "default": 0,
+            "maximum": 600000.0,
+            "minimum": 0.0,
+            "title": "Review Duration Ms",
+            "type": "integer"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "target_key": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Target Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target_key",
+          "rating"
+        ],
+        "title": "FSRSReviewLogRequest",
+        "type": "object"
+      },
       "GoogleAuthRequest": {
         "description": "Verify Sign in with Google OAuth ID token.",
         "properties": {
@@ -333,6 +474,97 @@
           "version"
         ],
         "title": "HealthResponse",
+        "type": "object"
+      },
+      "LinguisticsAnalyzeRequest": {
+        "description": "Input for deterministic Mandarin segmentation, OpenCC, Pinyin & sandhi analysis.",
+        "properties": {
+          "text": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "LinguisticsAnalyzeRequest",
+        "type": "object"
+      },
+      "MandarinAudioRequest": {
+        "description": "TTS synthesis request for Mandarin drill/word/passage.",
+        "properties": {
+          "speed": {
+            "default": 1.0,
+            "maximum": 1.6,
+            "minimum": 0.6,
+            "title": "Speed",
+            "type": "number"
+          },
+          "text": {
+            "maxLength": 1200,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "voice": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "MandarinAudioRequest",
+        "type": "object"
+      },
+      "MandarinDeltaSyncRequest": {
+        "description": "Idempotent batched delta sync request.",
+        "properties": {
+          "queued_ai_requests": {
+            "items": {
+              "$ref": "#/components/schemas/SyncQueuedAIRequest"
+            },
+            "title": "Queued Ai Requests",
+            "type": "array"
+          },
+          "review_logs": {
+            "items": {
+              "$ref": "#/components/schemas/SyncReviewLogItem"
+            },
+            "title": "Review Logs",
+            "type": "array"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since"
+          },
+          "writing_attempts": {
+            "items": {
+              "$ref": "#/components/schemas/SyncWritingAttemptItem"
+            },
+            "title": "Writing Attempts",
+            "type": "array"
+          }
+        },
+        "title": "MandarinDeltaSyncRequest",
         "type": "object"
       },
       "MeResponse": {
@@ -408,6 +640,36 @@
           "models"
         ],
         "title": "ModelsResponse",
+        "type": "object"
+      },
+      "NuanceRequest": {
+        "description": "Nuance & Usage Comparator payload.",
+        "properties": {
+          "fast": {
+            "default": false,
+            "title": "Fast",
+            "type": "boolean"
+          },
+          "native_lang": {
+            "default": "pt-BR",
+            "maxLength": 16,
+            "title": "Native Lang",
+            "type": "string"
+          },
+          "words": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 2,
+            "title": "Words",
+            "type": "array"
+          }
+        },
+        "required": [
+          "words"
+        ],
+        "title": "NuanceRequest",
         "type": "object"
       },
       "PairedDeviceSummary": {
@@ -905,6 +1167,40 @@
         "title": "SpeakingTimeResponse",
         "type": "object"
       },
+      "StoryGenerateRequest": {
+        "description": "HSK-constrained graded story generation request.",
+        "properties": {
+          "hsk_level": {
+            "default": 2,
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "title": "Hsk Level",
+            "type": "integer"
+          },
+          "length_sentences": {
+            "default": 5,
+            "maximum": 12.0,
+            "minimum": 2.0,
+            "title": "Length Sentences",
+            "type": "integer"
+          },
+          "native_lang": {
+            "default": "pt-BR",
+            "maxLength": 16,
+            "title": "Native Lang",
+            "type": "string"
+          },
+          "topic": {
+            "default": "daily life",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "title": "StoryGenerateRequest",
+        "type": "object"
+      },
       "StreakResponse": {
         "description": "Learner daily speaking streak computed in user's configured timezone.",
         "properties": {
@@ -935,6 +1231,288 @@
           "active_days"
         ],
         "title": "StreakResponse",
+        "type": "object"
+      },
+      "StrokeMatchRequest": {
+        "description": "Freehand polyline candidate matcher input.",
+        "properties": {
+          "max_hsk_level": {
+            "anyOf": [
+              {
+                "maximum": 6.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Hsk Level"
+          },
+          "strokes": {
+            "items": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Strokes",
+            "type": "array"
+          },
+          "top_k": {
+            "default": 10,
+            "maximum": 25.0,
+            "minimum": 1.0,
+            "title": "Top K",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "strokes"
+        ],
+        "title": "StrokeMatchRequest",
+        "type": "object"
+      },
+      "StrokeValidateRequest": {
+        "description": "Validate single stroke against character median order.",
+        "properties": {
+          "char": {
+            "maxLength": 4,
+            "minLength": 1,
+            "title": "Char",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "maxItems": 500,
+            "minItems": 2,
+            "title": "Points",
+            "type": "array"
+          },
+          "stroke_index": {
+            "maximum": 50.0,
+            "minimum": 0.0,
+            "title": "Stroke Index",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "char",
+          "stroke_index",
+          "points"
+        ],
+        "title": "StrokeValidateRequest",
+        "type": "object"
+      },
+      "SyncQueuedAIRequest": {
+        "description": "Queued AI request sent cleanly upon desktop reconnect.",
+        "properties": {
+          "client_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "fast": {
+            "default": false,
+            "title": "Fast",
+            "type": "boolean"
+          },
+          "hsk_level": {
+            "default": 2,
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "title": "Hsk Level",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "dissect",
+              "nuance",
+              "compose"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "native_lang": {
+            "default": "pt-BR",
+            "title": "Native Lang",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "words": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Words",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "SyncQueuedAIRequest",
+        "type": "object"
+      },
+      "SyncReviewLogItem": {
+        "description": "Client review log entry for batch sync.",
+        "properties": {
+          "hsk_level": {
+            "default": 1,
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "title": "Hsk Level",
+            "type": "integer"
+          },
+          "id": {
+            "maxLength": 64,
+            "minLength": 8,
+            "title": "Id",
+            "type": "string"
+          },
+          "item_type": {
+            "enum": [
+              "hanzi",
+              "writing",
+              "vocab",
+              "grammar",
+              "nuance"
+            ],
+            "title": "Item Type",
+            "type": "string"
+          },
+          "rating": {
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Rating",
+            "type": "integer"
+          },
+          "review_duration_ms": {
+            "default": 0,
+            "maximum": 600000.0,
+            "minimum": 0.0,
+            "title": "Review Duration Ms",
+            "type": "integer"
+          },
+          "reviewed_at": {
+            "format": "date-time",
+            "title": "Reviewed At",
+            "type": "string"
+          },
+          "target_key": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Target Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "item_type",
+          "target_key",
+          "rating",
+          "reviewed_at"
+        ],
+        "title": "SyncReviewLogItem",
+        "type": "object"
+      },
+      "SyncWritingAttemptItem": {
+        "description": "Client stroke writing attempt for batch sync.",
+        "properties": {
+          "accuracy_score": {
+            "default": 100.0,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Accuracy Score",
+            "type": "number"
+          },
+          "char": {
+            "maxLength": 8,
+            "minLength": 1,
+            "title": "Char",
+            "type": "string"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "duration_ms": {
+            "default": 0,
+            "maximum": 600000.0,
+            "minimum": 0.0,
+            "title": "Duration Ms",
+            "type": "integer"
+          },
+          "id": {
+            "maxLength": 64,
+            "minLength": 8,
+            "title": "Id",
+            "type": "string"
+          },
+          "mistakes_count": {
+            "default": 0,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Mistakes Count",
+            "type": "integer"
+          },
+          "mode": {
+            "default": "guided",
+            "enum": [
+              "guided",
+              "ghost",
+              "blind"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "strokes_completed": {
+            "default": 1,
+            "maximum": 50.0,
+            "minimum": 0.0,
+            "title": "Strokes Completed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "char"
+        ],
+        "title": "SyncWritingAttemptItem",
         "type": "object"
       },
       "TokenResponse": {
@@ -1295,6 +1873,72 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "WritingAttemptRequest": {
+        "description": "Stroke writing practice attempt.",
+        "properties": {
+          "accuracy_score": {
+            "default": 100.0,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Accuracy Score",
+            "type": "number"
+          },
+          "char": {
+            "maxLength": 8,
+            "minLength": 1,
+            "title": "Char",
+            "type": "string"
+          },
+          "duration_ms": {
+            "default": 0,
+            "maximum": 600000.0,
+            "minimum": 0.0,
+            "title": "Duration Ms",
+            "type": "integer"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "mistakes_count": {
+            "default": 0,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Mistakes Count",
+            "type": "integer"
+          },
+          "mode": {
+            "default": "guided",
+            "enum": [
+              "guided",
+              "ghost",
+              "blind"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "strokes_completed": {
+            "default": 1,
+            "maximum": 50.0,
+            "minimum": 0.0,
+            "title": "Strokes Completed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "char"
+        ],
+        "title": "WritingAttemptRequest",
         "type": "object"
       }
     },
@@ -1716,6 +2360,1270 @@
         "summary": "Refresh Session Route",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/api/mandarin/audio": {
+      "post": {
+        "description": "Synthesize Mandarin tone-pair, word, or passage audio via app/tts with deterministic caching.",
+        "operationId": "synthesize_mandarin_audio_api_mandarin_audio_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MandarinAudioRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Synthesize Mandarin Audio Api Mandarin Audio Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Synthesize Mandarin Audio",
+        "tags": [
+          "mandarin"
+        ]
+      }
+    },
+    "/api/mandarin/chars/{char}": {
+      "get": {
+        "description": "Return stroke SVGs, resampled medians, radical, pinyin, and etymology for one Hanzi character.",
+        "operationId": "get_hanzi_character_api_mandarin_chars__char__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "char",
+            "required": true,
+            "schema": {
+              "title": "Char",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Hanzi Character Api Mandarin Chars  Char  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Hanzi Character",
+        "tags": [
+          "mandarin"
+        ]
+      }
+    },
+    "/api/mandarin/chars/{char}/tree": {
+      "get": {
+        "description": "Return radical and IDS structural decomposition tree for a character.",
+        "operationId": "get_hanzi_radical_tree_api_mandarin_chars__char__tree_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "char",
+            "required": true,
+            "schema": {
+              "title": "Char",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Hanzi Radical Tree Api Mandarin Chars  Char  Tree Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Hanzi Radical Tree",
+        "tags": [
+          "mandarin"
+        ]
+      }
+    },
+    "/api/mandarin/compose": {
+      "post": {
+        "description": "Run Mandarin Composition Coach returning critique, natural rewrites, and cache.",
+        "operationId": "ai_coach_composition_api_mandarin_compose_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComposeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Ai Coach Composition Api Mandarin Compose Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ai Coach Composition",
+        "tags": [
+          "mandarin"
+        ]
+      }
+    },
+    "/api/mandarin/dictionary/search": {
+      "get": {
+        "description": "Search CC-CEDICT + HSK dictionary by Simplified, Traditional, Pinyin, or English gloss.",
+        "operationId": "search_dictionary_api_mandarin_dictionary_search_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hsk_level",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 6,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hsk Level"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Search Dictionary Api Mandarin Dictionary Search Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Search Dictionary",
+        "tags": [
+          "mandarin"
+        ]
+      }
+    },
+    "/api/mandarin/dissect": {
+      "post": {
+        "description": "Run Ollama Interactive Sentence Dissector with SQLite caching.",
+        "operationId": "ai_dissect_sentence_api_mandarin_dissect_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DissectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Ai Dissect Sentence Api Mandarin Dissect Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ai Dissect Sentence",
+        "tags": [
+          "mandarin"
+        ]
+      }
+    },
+    "/api/mandarin/foundations": {
+      "get": {
+        "description": "Return bilingual How Mandarin Works Foundations curriculum.",
+        "operationId": "get_foundations_api_mandarin_foundations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Foundations Api Mandarin Foundations Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Foundations",
+        "tags": [
+          "mandarin"
+        ]
+      }
+    },
+    "/api/mandarin/grammar": {
+      "get": {
+        "description": "List curated bilingual HSK 1-6 grammar rules.",
+        "operationId": "list_grammar_rules_api_mandarin_grammar_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "hsk_level",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 6,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hsk Level"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response List Grammar Rules Api Mandarin Grammar Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Grammar Rules",
+        "tags": [
+          "mandarin"
+        ]
+      }
+    },
+    "/api/mandarin/linguistics/analyze": {
+      "post": {
+        "description": "Run offline jieba segmentation, OpenCC conversion, marked/numeric Pinyin, and sandhi rules.",
+        "operationId": "analyze_linguistics_api_mandarin_linguistics_analyze_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinguisticsAnalyzeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Analyze Linguistics Api Mandarin Linguistics Analyze Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Analyze Linguistics",
+        "tags": [
+          "mandarin"
+        ]
+      }
+    },
+    "/api/mandarin/nuance": {
+      "post": {
+        "description": "Run Nuance & Usage Comparator checking curated DB pairs before local Ollama.",
+        "operationId": "ai_compare_nuance_api_mandarin_nuance_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NuanceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Ai Compare Nuance Api Mandarin Nuance Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ai Compare Nuance",
+        "tags": [
+          "mandarin"
+        ]
+      }
+    },
+    "/api/mandarin/nuances": {
+      "get": {
+        "description": "List curated Mandarin nuance & synonym pairs.",
+        "operationId": "list_nuance_pairs_api_mandarin_nuances_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "hsk_level",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 6,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hsk Level"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response List Nuance Pairs Api Mandarin Nuances Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Nuance Pairs",
+        "tags": [
+          "mandarin"
+        ]
+      }
+    },
+    "/api/mandarin/offline-pack": {
+      "get": {
+        "description": "Download checksummed offline SQLite bundle supporting HTTP ETag / 304 Not Modified.",
+        "operationId": "download_offline_pack_api_mandarin_offline_pack_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "tier",
+            "required": false,
+            "schema": {
+              "default": "full",
+              "enum": [
+                "full",
+                "starter"
+              ],
+              "title": "Tier",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "if-none-match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-None-Match"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Download Offline Pack",
+        "tags": [
+          "mandarin"
+        ]
+      }
+    },
+    "/api/mandarin/offline-pack/manifest": {
+      "get": {
+        "description": "Return offline SQLite pack metadata (version, schema_version, sha256, size_bytes, etag).",
+        "operationId": "get_offline_pack_manifest_api_mandarin_offline_pack_manifest_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "tier",
+            "required": false,
+            "schema": {
+              "default": "full",
+              "enum": [
+                "full",
+                "starter"
+              ],
+              "title": "Tier",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Offline Pack Manifest Api Mandarin Offline Pack Manifest Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Offline Pack Manifest",
+        "tags": [
+          "mandarin"
+        ]
+      }
+    },
+    "/api/mandarin/passages": {
+      "get": {
+        "description": "List curated and user-generated HSK graded reading passages.",
+        "operationId": "list_graded_passages_api_mandarin_passages_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "hsk_level",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 6,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hsk Level"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response List Graded Passages Api Mandarin Passages Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Graded Passages",
+        "tags": [
+          "mandarin"
+        ]
+      }
+    },
+    "/api/mandarin/radicals": {
+      "get": {
+        "description": "List Kangxi radical reference components.",
+        "operationId": "list_radicals_api_mandarin_radicals_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response List Radicals Api Mandarin Radicals Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Radicals",
+        "tags": [
+          "mandarin"
+        ]
+      }
+    },
+    "/api/mandarin/review/log": {
+      "post": {
+        "description": "Log an FSRS review idempotently and return updated deterministic card state.",
+        "operationId": "submit_fsrs_review_api_mandarin_review_log_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FSRSReviewLogRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Submit Fsrs Review Api Mandarin Review Log Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Submit Fsrs Review",
+        "tags": [
+          "mandarin"
+        ]
+      }
+    },
+    "/api/mandarin/review/queue": {
+      "get": {
+        "description": "Return due FSRS study cards for the authenticated user.",
+        "operationId": "fsrs_review_queue_api_mandarin_review_queue_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "item_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Item Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hsk_level",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 6,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hsk Level"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Fsrs Review Queue Api Mandarin Review Queue Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Fsrs Review Queue",
+        "tags": [
+          "mandarin"
+        ]
+      }
+    },
+    "/api/mandarin/stories/generate": {
+      "post": {
+        "description": "Generate and validate an HSK-constrained graded Mandarin passage (out_of_level_ratio <= 0.05).",
+        "operationId": "ai_generate_story_api_mandarin_stories_generate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StoryGenerateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Ai Generate Story Api Mandarin Stories Generate Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ai Generate Story",
+        "tags": [
+          "mandarin"
+        ]
+      }
+    },
+    "/api/mandarin/strokes/index": {
+      "get": {
+        "description": "Export compact resampled stroke matcher index for offline Web/Mobile lookup.",
+        "operationId": "get_stroke_index_api_mandarin_strokes_index_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "max_hsk_level",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 6,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Max Hsk Level"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Get Stroke Index Api Mandarin Strokes Index Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Stroke Index",
+        "tags": [
+          "mandarin"
+        ]
+      }
+    },
+    "/api/mandarin/strokes/match": {
+      "post": {
+        "description": "Match freehand user strokes against offline geometric DTW stroke index.",
+        "operationId": "match_strokes_api_mandarin_strokes_match_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StrokeMatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Match Strokes Api Mandarin Strokes Match Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Match Strokes",
+        "tags": [
+          "mandarin"
+        ]
+      }
+    },
+    "/api/mandarin/strokes/validate": {
+      "post": {
+        "description": "Validate a single drawn stroke against reference stroke order medians.",
+        "operationId": "validate_stroke_api_mandarin_strokes_validate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StrokeValidateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Validate Stroke Api Mandarin Strokes Validate Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Validate Stroke",
+        "tags": [
+          "mandarin"
+        ]
+      }
+    },
+    "/api/mandarin/sync": {
+      "post": {
+        "description": "Idempotently sync client FSRS logs, writing attempts, and queued AI requests.",
+        "operationId": "delta_sync_api_mandarin_sync_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MandarinDeltaSyncRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Delta Sync Api Mandarin Sync Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delta Sync",
+        "tags": [
+          "mandarin"
+        ]
+      }
+    },
+    "/api/mandarin/writing/attempt": {
+      "post": {
+        "description": "Record a Hanzi handwriting / blind-recall drill attempt idempotently.",
+        "operationId": "record_writing_attempt_api_mandarin_writing_attempt_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WritingAttemptRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Record Writing Attempt Api Mandarin Writing Attempt Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Writing Attempt",
+        "tags": [
+          "mandarin"
         ]
       }
     },

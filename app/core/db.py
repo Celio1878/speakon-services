@@ -58,6 +58,7 @@ def create_db_engine(settings: Settings | None = None) -> Engine:
 def init_db(engine: Engine) -> None:
     """Create all SQLModel tables (used by tests or fresh local bootstrapping)."""
     import app.db.models  # noqa: F401
+    import app.mandarin.models  # noqa: F401
 
     SQLModel.metadata.create_all(engine)
 

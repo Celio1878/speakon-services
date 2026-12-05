@@ -1,0 +1,305 @@
+# Curated HSK 1-6 Mandarin Grammar Rulebook — Apache-2.0
+rules:
+  - id: "hsk1-shi-linking"
+    hsk_level: 1
+    category: "copula"
+    title_en: "Identity linking with 是 (shì)"
+    title_pt: "Identidade e classificação com 是 (shì)"
+    pattern: "Noun A + 是 + Noun B"
+    explanation_en: "Use 是 to equate two nouns; do NOT place 是 directly before bare adjectives (use 很 instead)."
+    explanation_pt: "Use 是 para ligar substantivos; nunca coloque 是 diretamente antes de adjetivos puros (prefira 很)."
+    examples:
+      - zh: "我是学生。"
+        pinyin: "Wǒ shì xuésheng."
+        en: "I am a student."
+        pt: "Eu sou estudante."
+    common_mistakes:
+      - "我是很忙 ❌ -> 我很忙 ✅"
+
+  - id: "hsk1-adjectival-hen"
+    hsk_level: 1
+    category: "predicate"
+    title_en: "Adjectival Predicates with 很 (hěn)"
+    title_pt: "Predicados adjetivos com 很 (hěn)"
+    pattern: "Subject + 很 + Adjective"
+    explanation_en: "Adjectives act like stative verbs and usually take neutral 很 ('quite') to prevent contrastive comparison."
+    explanation_pt: "Adjetivos funcionam como verbos de estado e usam 很 neutro para soar natural, sem sentido comparativo forçado."
+    examples:
+      - zh: "今天很冷。"
+        pinyin: "Jīntiān hěn lěng."
+        en: "It is cold today."
+        pt: "Hoje está frio."
+    common_mistakes:
+      - "今天冷 (sounds contrastive: 'cold compared to yesterday')"
+
+  - id: "hsk1-zai-location"
+    hsk_level: 1
+    category: "location"
+    title_en: "Existence & Action Location with 在 (zài)"
+    title_pt: "Localização de estado e ação com 在 (zài)"
+    pattern: "Subject + 在 + Place (+ Verb + Object)"
+    explanation_en: "在 locates where someone is OR stands BEFORE a verb to state where an action happens."
+    explanation_pt: "在 indica onde alguém está OU antecede o verbo para dizer onde a ação acontece."
+    examples:
+      - zh: "我在图书馆看书。"
+        pinyin: "Wǒ zài túshūguǎn kànshū."
+        en: "I read books at the library."
+        pt: "Eu leio na biblioteca."
+    common_mistakes:
+      - "我看书在图书馆 ❌ -> 我在图书馆看书 ✅"
+
+  - id: "hsk1-you-possession"
+    hsk_level: 1
+    category: "possession"
+    title_en: "Possession & Existence with 有 / 没有"
+    title_pt: "Posse e existência com 有 / 没有"
+    pattern: "A + 有 / 没有 + B"
+    explanation_en: "Always negate 有 with 没 (没有), never 不 (不有 ❌)."
+    explanation_pt: "Negue 有 sempre com 没 (没有), nunca com 不 (不有 ❌)."
+    examples:
+      - zh: "我没有时间。"
+        pinyin: "Wǒ méiyǒu shíjiān."
+        en: "I do not have time."
+        pt: "Eu não tenho tempo."
+    common_mistakes:
+      - "我不有时间 ❌ -> 我没有时间 ✅"
+
+  - id: "hsk1-measure-words"
+    hsk_level: 1
+    category: "classifiers"
+    title_en: "Numbers & Demonstratives Require Measure Words (量词)"
+    title_pt: "Números e demonstrativos exigem Classificadores (量词)"
+    pattern: "Number / 这 / 那 + Measure Word + Noun"
+    explanation_en: "Nouns cannot follow numbers or 这/那 without a classifier matching shape or category (个, 本, 杯, 张, 只, 条)."
+    explanation_pt: "Substantivos exigem um classificador após números ou 这/那, de acordo com forma ou classe (个, 本, 杯, 张, 只, 条)."
+    examples:
+      - zh: "我买了三本书。"
+        pinyin: "Wǒ mǎi le sān běn shū."
+        en: "I bought three books."
+        pt: "Comprei três livros."
+    common_mistakes:
+      - "三书 ❌ -> 三本书 ✅"
+
+  - id: "hsk1-modal-particles"
+    hsk_level: 1
+    category: "particles"
+    title_en: "Sentence-Final Mood Particles 吗 / 呢 / 吧 / 啊"
+    title_pt: "Partículas modais finais 吗 / 呢 / 吧 / 啊"
+    pattern: "Clause + [吗 | 呢 | 吧 | 啊]"
+    explanation_en: "吗 asks yes/no questions; 呢 bounces questions ('what about...?') or softens facts; 吧 proposes suggestions or seeks confirmation; 啊 adds warmth."
+    explanation_pt: "吗 cria pergunta sim/não; 呢 devolve ('e você?') ou suaviza; 吧 faz sugestão/suposição; 啊 traz ênfase amigável."
+    examples:
+      - zh: "我们走吧！"
+        pinyin: "Wǒmen zǒu ba!"
+        en: "Let's go!"
+        pt: "Vamos embora!"
+    common_mistakes:
+      - "你喜欢什么吗？❌ (don't pair 吗 with wh-words)"
+
+  - id: "hsk2-le-aspect"
+    hsk_level: 2
+    category: "aspect"
+    title_en: "Completion & New-State Particle 了 (le)"
+    title_pt: "Aspecto concluído e mudança de estado com 了 (le)"
+    pattern: "Verb + 了 + Object  |  Sentence + 了"
+    explanation_en: "了 marks aspectual completion or a changed situation—it is NOT English simple past tense. Negate with 没(有) + Verb (drop 了!)."
+    explanation_pt: "了 marca conclusão da ação ou mudança de estado—NÃO equivale ao pretérito simples. Na negativa use 没(有) + Verbo (sem 了!)."
+    examples:
+      - zh: "下雨了，我没带伞。"
+        pinyin: "Xiàyǔ le, wǒ méi dài sǎn."
+        en: "It started raining, and I did not bring an umbrella."
+        pt: "Começou a chover e eu não trouxe guarda-chuva."
+    common_mistakes:
+      - "昨天我没去了 ❌ -> 昨天我没去 ✅"
+
+  - id: "hsk2-guo-experience"
+    hsk_level: 2
+    category: "aspect"
+    title_en: "Experiential Aspect 过 (guò)"
+    title_pt: "Experiência prévia com 过 (guò)"
+    pattern: "Subject + Verb + 过 + Object"
+    explanation_en: "Expresses having experienced an action at least once before now ('have ever done'). Negated with 没(有) Verb 过."
+    explanation_pt: "Expressa já ter vivenciado certa ação pelo menos uma vez ('já fiz'). Nega-se com 没(有) Verbo 过."
+    examples:
+      - zh: "我去过北京。"
+        pinyin: "Wǒ qù guo Běijīng."
+        en: "I have been to Beijing."
+        pt: "Eu já fui a Pequim."
+    common_mistakes:
+      - "我没看这个电影过 ❌ -> 我没看过这个电影 ✅"
+
+  - id: "hsk2-zhe-continuous"
+    hsk_level: 2
+    category: "aspect"
+    title_en: "Ongoing Posture or State with 着 (zhe)"
+    title_pt: "Estado contínuo ou postural com 着 (zhe)"
+    pattern: "Verb + 着 (+ Object)  |  Verb1 + 着 + Verb2"
+    explanation_en: "着 describes a sustained posture/state resulting from an action or two simultaneous actions ('wearing', 'door open')."
+    explanation_pt: "着 descreve estado contínuo resultante ou ação concomitante ('vestindo', 'porta aberta', 'andando ouvindo música')."
+    examples:
+      - zh: "门开着呢，她笑着说。"
+        pinyin: "Mén kāi zhe ne, tā xiào zhe shuō."
+        en: "The door is standing open; she speaks while smiling."
+        pt: "A porta está aberta; ela fala sorrindo."
+    common_mistakes:
+      - "他在穿着毛衣 ❌ -> 他穿着毛衣 ✅"
+
+  - id: "hsk2-bi-comparison"
+    hsk_level: 2
+    category: "comparison"
+    title_en: "Direct Comparison with 比 (bǐ)"
+    title_pt: "Comparação direta com 比 (bǐ)"
+    pattern: "A + 比 + B + Adjective (+ 一点儿 / 得多)"
+    explanation_en: "Do NOT place 很 before the adjective inside a 比 comparison (use 一点儿, 多了, 得多 to quantify the gap)."
+    explanation_pt: "Não use 很 antes do adjetivo dentro da comparação com 比; use 一点儿 ou 得多 para medir a diferença."
+    examples:
+      - zh: "汉语比我想象的有趣得多。"
+        pinyin: "Hànyǔ bǐ wǒ xiǎngxiàng de yǒuqù de duō."
+        en: "Mandarin is much more interesting than I imagined."
+        pt: "O mandarim é muito mais interessante do que eu imaginava."
+    common_mistakes:
+      - "A比B很高 ❌ -> A比B高得多 ✅"
+
+  - id: "hsk3-de-de-de"
+    hsk_level: 3
+    category: "particles"
+    title_en: "Structural Three De's: 的 / 地 / 得"
+    title_pt: "Os três 'de' estruturais: 的 / 地 / 得"
+    pattern: "[Modifier 的 Noun]  |  [Manner 地 Verb]  |  [Verb 得 Degree/Complement]"
+    explanation_en: "的 modifies nouns; 地 links adverbials before verbs; 得 introduces degree/result complements right after verbs."
+    explanation_pt: "的 modifica substantivos; 地 liga advérbios antes do verbo; 得 introduz complemento de grau/resultado após o verbo."
+    examples:
+      - zh: "他认真地写了很漂亮的字，写得很好。"
+        pinyin: "Tā rènzhēn de xiě le hěn piàoliang de zì, xiě de hěn hǎo."
+        en: "He carefully wrote very pretty characters—wrote them very well."
+        pt: "Ele escreveu caracteres muito bonitos com dedicação—escreveu muito bem."
+    common_mistakes:
+      - "他写的很好 ❌ -> 他写得很好 ✅"
+
+  - id: "hsk3-ba-disposal"
+    hsk_level: 3
+    category: "voice"
+    title_en: "The 把 (bǎ) Disposal Construction"
+    title_pt: "Construção de disposição com 把 (bǎ)"
+    pattern: "Subject + 把 + Definite Object + Verb + Result / 了 / Location"
+    explanation_en: "Moves a known, definite object before the verb to highlight how the action alters or relocates it. Bare verbs after 把 are forbidden."
+    explanation_pt: "Antecipa um objeto definido antes do verbo para destacar o resultado/destino da ação. Verbo solto sem resultado após 把 é inválido."
+    examples:
+      - zh: "请把桌上的书递给我。"
+        pinyin: "Qǐng bǎ zhuō shàng de shū dì gěi wǒ."
+        en: "Please hand the book on the table to me."
+        pt: "Por favor, me passe o livro em cima da mesa."
+    common_mistakes:
+      - "把苹果吃 ❌ -> 把苹果吃完 ✅"
+
+  - id: "hsk3-bei-passive"
+    hsk_level: 3
+    category: "voice"
+    title_en: "Passive Voice with 被 (bèi)"
+    title_pt: "Voz passiva com 被 (bèi)"
+    pattern: "Receiver + 被 (+ Agent) + Verb + Result/了"
+    explanation_en: "Highlights who was affected by an action (traditionally adverse or unexpected); the agent can be omitted after 被."
+    explanation_pt: "Destaca quem sofreu a ação (geralmente adversa ou inesperada); o agente pode ser omitido logo após 被."
+    examples:
+      - zh: "我的自行车被人骑走了。"
+        pinyin: "Wǒ de zìxíngchē bèi rén qízǒu le."
+        en: "My bicycle was ridden away by someone."
+        pt: "Levaram a minha bicicleta."
+    common_mistakes:
+      - "信被寄 ❌ -> 信被寄出去了 ✅"
+
+  - id: "hsk3-resultative-complements"
+    hsk_level: 3
+    category: "complements"
+    title_en: "Resultative Complements (结果补语)"
+    title_pt: "Complementos resultativos (结果补语)"
+    pattern: "Verb + Result (见 / 懂 / 完 / 好 / 到 / 错)"
+    explanation_en: "Attaches a result verb/adjective directly to an action verb so cause + outcome form one compound (听懂 'hear and understand')."
+    explanation_pt: "Cola o resultado logo após o verbo de ação formando uma unidade (听懂 'ouvir e compreender')."
+    examples:
+      - zh: "我看懂了那篇文章。"
+        pinyin: "Wǒ kàndǒng le nà piān wénzhāng."
+        en: "I read and understood that article."
+        pt: "Li e compreendi aquele artigo."
+    common_mistakes:
+      - "我找了我的手机 ❌ -> 我找到了我的手机 ✅"
+
+  - id: "hsk3-directional-complements"
+    hsk_level: 3
+    category: "complements"
+    title_en: "Directional Complements (趋向补语 来/去)"
+    title_pt: "Complementos direcionais (趋向补语 来/去)"
+    pattern: "Verb + 上/下/进/出/回/过/起 + 来/去"
+    explanation_en: "Pairs motion path (上 up, 出 out, 回 back) with speaker perspective: 来 toward the speaker, 去 away from the speaker."
+    explanation_pt: "Combina trajetória (上 subir, 出 sair, 回 voltar) com a perspectiva: 来 em direção ao falante, 去 afastando-se."
+    examples:
+      - zh: "请从包里拿出护照来。"
+        pinyin: "Qǐng cóng bāo lǐ náchū hùzhào lái."
+        en: "Please take the passport out of the bag."
+        pt: "Por favor, tire o passaporte da bolsa."
+    common_mistakes:
+      - "Placing abstract object between 出来 without meaning context"
+
+  - id: "hsk4-potential-complements"
+    hsk_level: 4
+    category: "complements"
+    title_en: "Potential Complements with 得 / 不 (可能补语)"
+    title_pt: "Complementos potenciais com 得 / 不 (可能补语)"
+    pattern: "Verb + 得/不 + Result (做得到 / 听不懂 / 来不及)"
+    explanation_en: "Inserts 得 (able to) or 不 (unable to) between action and result to state physical or situational feasibility."
+    explanation_pt: "Insere 得 (capaz de) ou 不 (incapaz de) entre ação e resultado para indicar viabilidade prática."
+    examples:
+      - zh: "字太小了，我看不清楚。"
+        pinyin: "Zì tài xiǎo le, wǒ kàn bù qīngchu."
+        en: "The characters are too small; I cannot see them clearly."
+        pt: "Os caracteres estão muito pequenos; não consigo enxergar com clareza."
+    common_mistakes:
+      - "我不能看懂 ❌ (ungrammatical in natural speech) -> 我看不懂 ✅"
+
+  - id: "hsk4-connectors"
+    hsk_level: 4
+    category: "discourse"
+    title_en: "Paired Discourse Connectors (关联词)"
+    title_pt: "Conectivos correlatos de discurso (关联词)"
+    pattern: "因为…所以… | 虽然…但是… | 不但…而且… | 只要…就… | 只有…才…"
+    explanation_en: "Mandarin prefers balanced pairs. In 虽然…但是… ('although…'), keep 但是 (do not add 'but' vs 'although' redundancy rules from English; both halves belong in Chinese!)."
+    explanation_pt: "Em mandarim os conectivos funcionam em pares equilibrados: em 虽然…但是…, as duas metades coexistem corretamente (ao contrário de 'embora… mas' em português)."
+    examples:
+      - zh: "只有坚持练习，才能说得流利。"
+        pinyin: "Zhǐyǒu jiānchí liànxí, cái néng shuō de liúlì."
+        en: "Only by practicing consistently can you speak fluently."
+        pt: "Somente praticando com consistência é possível falar com fluência."
+    common_mistakes:
+      - "Omitindo 才 depois de 只有"
+
+  - id: "hsk5-shi-de-focus"
+    hsk_level: 5
+    category: "focus"
+    title_en: "Time/Place/Manner Emphasis with 是…的"
+    title_pt: "Ênfase de tempo/lugar/modo com 是…的"
+    pattern: "Subject + 是 + [Time / Place / Agent / Manner] + Verb + 的"
+    explanation_en: "Focuses HOW, WHEN, WHERE, or BY WHOM a known past action occurred; the object can sit before or after 的."
+    explanation_pt: "Enfatiza QUANDO, ONDE ou COMO ocorreu uma ação passada já conhecida pelo ouvinte."
+    examples:
+      - zh: "我们是坐高铁来上海的。"
+        pinyin: "Wǒmen shì zuò gāotiě lái Shànghǎi de."
+        en: "It was by high-speed rail that we came to Shanghai."
+        pt: "Foi de trem-bala que viemos para Xangai."
+    common_mistakes:
+      - "是昨天来了 ❌ -> 是昨天来的 ✅"
+
+  - id: "hsk6-lian-dou"
+    hsk_level: 6
+    category: "emphasis"
+    title_en: "Concessive Extreme Emphasis: 连…都/也…"
+    title_pt: "Ênfase extrema com 连…都/也…"
+    pattern: "连 + Extreme Example + 都 / 也 + Predicate"
+    explanation_en: "Highlights an unexpected minimum/maximum ('even X...'): if even that case holds, everything else is obvious."
+    explanation_pt: "Destaca o caso limite inesperado ('até mesmo X...'): reforçando que todos os demais casos seguem a lógica."
+    examples:
+      - zh: "这个问题连小学生都知道。"
+        pinyin: "Zhège wèntí lián xiǎoxuéshēng dōu zhīdào."
+        en: "Even elementary students know this question."
+        pt: "Até estudantes do ensino fundamental sabem essa questão."
+    common_mistakes:
+      - "连我也知道 ❌ (missing 都/也) -> 连我都知道 ✅"
