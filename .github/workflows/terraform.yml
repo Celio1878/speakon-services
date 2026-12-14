@@ -12,6 +12,9 @@ on:
       - "infra/terraform/**"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   terraform:
     runs-on: ubuntu-latest
