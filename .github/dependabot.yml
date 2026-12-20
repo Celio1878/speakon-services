@@ -4,6 +4,10 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    versioning-strategy: lockfile-only
+    ignore:
+      - dependency-name: "torch"
+      - dependency-name: "torchaudio"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
@@ -12,3 +16,6 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    ignore:
+      - dependency-name: "nvidia/cuda"
+        update-types: ["version-update:semver-major"]
