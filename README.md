@@ -28,7 +28,9 @@ uv run speakon serve
 ## Key Endpoints
 - **Voice Catalog & Preview:** `GET /api/voices`, `POST /api/voices/preview` (0 extra VRAM multi-voice Kokoro switching + cached WAV preview)
 - **Coaching Assists:** `POST /api/sessions/{session_id}/assist` (`hint` | `simplify`, non-persisting)
-- **Coaching Insights:** `GET /api/analytics/insights` (composite quality score, trend delta, grammar weaknesses, flagged words, GPU latency telemetry)
+- **Coaching Insights:** `GET /api/analytics/insights` (5-axis skill rubric, deltas, 12-week heatmap, session leaderboard, grammar weaknesses, flagged words, GPU latency telemetry)
+- **Drill Bank & Mastery:** `GET /api/analytics/drills`, `PUT /api/analytics/drills/status` (`focus` | `practicing` | `mastered` persisted in SQLite `drill_items`)
+- **Post-Session Debrief:** `GET /api/sessions/{session_id}/debrief` (instant SQLite scorecard vs baseline), `POST /api/sessions/{session_id}/debrief/coach` (optional AI Coach 3 takeaways)
 - **Voice Turns:** `POST /api/sessions/{session_id}/turn` & `WS /ws/sessions/{session_id}/voice` (echo-safe playback gate, adaptive VAD patience `quick`/`natural`/`patient`, `config`/`playback`/`vad.state`/`echo.ignored` events)
 
 ## Development & Verification

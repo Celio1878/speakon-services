@@ -273,6 +273,13 @@
             "title": "Grammar Weaknesses",
             "type": "array"
           },
+          "heatmap": {
+            "items": {
+              "$ref": "#/components/schemas/HeatmapDay"
+            },
+            "title": "Heatmap",
+            "type": "array"
+          },
           "languages": {
             "items": {
               "$ref": "#/components/schemas/LanguageProgressItem"
@@ -294,6 +301,19 @@
             },
             "title": "Recommendations",
             "type": "array"
+          },
+          "session_scores": {
+            "items": {
+              "$ref": "#/components/schemas/SessionScoreSummary"
+            },
+            "title": "Session Scores",
+            "type": "array"
+          },
+          "skill_deltas": {
+            "$ref": "#/components/schemas/SkillRubric"
+          },
+          "skills": {
+            "$ref": "#/components/schemas/SkillRubric"
           },
           "total_sessions": {
             "title": "Total Sessions",
@@ -548,6 +568,76 @@
         "title": "DailySpeakingItem",
         "type": "object"
       },
+      "DebriefCoachRequest": {
+        "properties": {
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          }
+        },
+        "title": "DebriefCoachRequest",
+        "type": "object"
+      },
+      "DebriefCoachResponse": {
+        "properties": {
+          "next_challenge": {
+            "default": "",
+            "title": "Next Challenge",
+            "type": "string"
+          },
+          "strengths": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Strengths",
+            "type": "array"
+          },
+          "top_fixes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Top Fixes",
+            "type": "array"
+          }
+        },
+        "title": "DebriefCoachResponse",
+        "type": "object"
+      },
+      "DebriefCorrection": {
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "corrected": {
+            "title": "Corrected",
+            "type": "string"
+          },
+          "explanation": {
+            "title": "Explanation",
+            "type": "string"
+          },
+          "original": {
+            "title": "Original",
+            "type": "string"
+          }
+        },
+        "required": [
+          "original",
+          "corrected",
+          "explanation",
+          "category"
+        ],
+        "title": "DebriefCorrection",
+        "type": "object"
+      },
       "DissectRequest": {
         "description": "Sentence Dissector payload.",
         "properties": {
@@ -580,6 +670,155 @@
           "text"
         ],
         "title": "DissectRequest",
+        "type": "object"
+      },
+      "DrillItemResponse": {
+        "properties": {
+          "avg_confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Confidence"
+          },
+          "example_corrected": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Example Corrected"
+          },
+          "example_original": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Example Original"
+          },
+          "item_key": {
+            "title": "Item Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "grammar",
+              "pronunciation"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "occurrences": {
+            "title": "Occurrences",
+            "type": "integer"
+          },
+          "practice_count": {
+            "default": 0,
+            "title": "Practice Count",
+            "type": "integer"
+          },
+          "status": {
+            "default": "focus",
+            "enum": [
+              "focus",
+              "practicing",
+              "mastered"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "language",
+          "item_key",
+          "label",
+          "occurrences"
+        ],
+        "title": "DrillItemResponse",
+        "type": "object"
+      },
+      "DrillStatusUpdateRequest": {
+        "properties": {
+          "example_corrected": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Example Corrected"
+          },
+          "example_original": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Example Original"
+          },
+          "item_key": {
+            "title": "Item Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "grammar",
+              "pronunciation"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "focus",
+              "practicing",
+              "mastered"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "language",
+          "item_key",
+          "label",
+          "status"
+        ],
+        "title": "DrillStatusUpdateRequest",
         "type": "object"
       },
       "EmailOtpStartRequest": {
@@ -823,6 +1062,34 @@
           "version"
         ],
         "title": "HealthResponse",
+        "type": "object"
+      },
+      "HeatmapDay": {
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "intensity": {
+            "default": 0,
+            "title": "Intensity",
+            "type": "integer"
+          },
+          "speaking_seconds": {
+            "default": 0.0,
+            "title": "Speaking Seconds",
+            "type": "number"
+          },
+          "turns": {
+            "default": 0,
+            "title": "Turns",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date"
+        ],
+        "title": "HeatmapDay",
         "type": "object"
       },
       "LanguageProgressItem": {
@@ -1460,6 +1727,125 @@
         "title": "RoleplayResponse",
         "type": "object"
       },
+      "SessionDebriefResponse": {
+        "properties": {
+          "baseline_score": {
+            "title": "Baseline Score",
+            "type": "number"
+          },
+          "cefr_level": {
+            "title": "Cefr Level",
+            "type": "string"
+          },
+          "corrections": {
+            "items": {
+              "$ref": "#/components/schemas/DebriefCorrection"
+            },
+            "title": "Corrections",
+            "type": "array"
+          },
+          "drill_sentence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drill Sentence"
+          },
+          "flagged_words": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Flagged Words",
+            "type": "array"
+          },
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          },
+          "session_score": {
+            "title": "Session Score",
+            "type": "number"
+          },
+          "skills": {
+            "$ref": "#/components/schemas/SkillRubric"
+          },
+          "speaking_seconds": {
+            "title": "Speaking Seconds",
+            "type": "number"
+          },
+          "strongest_turn_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strongest Turn Text"
+          },
+          "target_language": {
+            "title": "Target Language",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          },
+          "unique_word_count": {
+            "title": "Unique Word Count",
+            "type": "integer"
+          },
+          "user_turns": {
+            "title": "User Turns",
+            "type": "integer"
+          },
+          "vocab_diversity_pct": {
+            "title": "Vocab Diversity Pct",
+            "type": "number"
+          },
+          "vs_baseline_delta": {
+            "title": "Vs Baseline Delta",
+            "type": "number"
+          },
+          "weakest_turn_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weakest Turn Text"
+          }
+        },
+        "required": [
+          "session_id",
+          "title",
+          "target_language",
+          "cefr_level",
+          "topic",
+          "user_turns",
+          "speaking_seconds",
+          "session_score",
+          "baseline_score",
+          "vs_baseline_delta",
+          "skills",
+          "unique_word_count",
+          "vocab_diversity_pct"
+        ],
+        "title": "SessionDebriefResponse",
+        "type": "object"
+      },
       "SessionDetailResponse": {
         "description": "Conversation session with ordered turns.",
         "properties": {
@@ -1479,6 +1865,69 @@
           "turns"
         ],
         "title": "SessionDetailResponse",
+        "type": "object"
+      },
+      "SessionScoreSummary": {
+        "properties": {
+          "avg_pronunciation": {
+            "title": "Avg Pronunciation",
+            "type": "number"
+          },
+          "avg_words_per_turn": {
+            "title": "Avg Words Per Turn",
+            "type": "number"
+          },
+          "cefr_level": {
+            "title": "Cefr Level",
+            "type": "string"
+          },
+          "error_free_rate": {
+            "title": "Error Free Rate",
+            "type": "number"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "quality_score": {
+            "title": "Quality Score",
+            "type": "number"
+          },
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          },
+          "turns": {
+            "title": "Turns",
+            "type": "integer"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id",
+          "title",
+          "language",
+          "cefr_level",
+          "topic",
+          "turns",
+          "avg_pronunciation",
+          "error_free_rate",
+          "avg_words_per_turn",
+          "quality_score",
+          "updated_at"
+        ],
+        "title": "SessionScoreSummary",
         "type": "object"
       },
       "SessionSummaryResponse": {
@@ -1554,6 +2003,37 @@
           "updated_at"
         ],
         "title": "SessionSummaryResponse",
+        "type": "object"
+      },
+      "SkillRubric": {
+        "properties": {
+          "consistency": {
+            "default": 0.0,
+            "title": "Consistency",
+            "type": "number"
+          },
+          "fluency": {
+            "default": 0.0,
+            "title": "Fluency",
+            "type": "number"
+          },
+          "grammar": {
+            "default": 0.0,
+            "title": "Grammar",
+            "type": "number"
+          },
+          "pronunciation": {
+            "default": 0.0,
+            "title": "Pronunciation",
+            "type": "number"
+          },
+          "vocabulary": {
+            "default": 0.0,
+            "title": "Vocabulary",
+            "type": "number"
+          }
+        },
+        "title": "SkillRubric",
         "type": "object"
       },
       "SpeakingTimeResponse": {
@@ -2552,6 +3032,128 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/analytics/drills": {
+      "get": {
+        "description": "List grammar and pronunciation drill items merged with persisted mastery state.",
+        "operationId": "get_drill_items_api_analytics_drills_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Language"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DrillItemResponse"
+                  },
+                  "title": "Response Get Drill Items Api Analytics Drills Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Drill Items",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/api/analytics/drills/status": {
+      "put": {
+        "description": "Persist focus / practicing / mastered status for a drill item.",
+        "operationId": "update_drill_item_status_api_analytics_drills_status_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DrillStatusUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrillItemResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Drill Item Status",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
     "/api/analytics/insights": {
       "get": {
         "description": "Return composite quality score, grammar weaknesses, flagged words, and coaching recommendations.",
@@ -4849,6 +5451,112 @@
         "summary": "Session Assist",
         "tags": [
           "voices"
+        ]
+      }
+    },
+    "/api/sessions/{session_id}/debrief": {
+      "get": {
+        "description": "Return instant quantitative Post-Session Debrief scorecard.",
+        "operationId": "get_session_debrief_api_sessions__session_id__debrief_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionDebriefResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Session Debrief",
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/api/sessions/{session_id}/debrief/coach": {
+      "post": {
+        "description": "Generate optional on-demand AI Coach takeaways for this session.",
+        "operationId": "get_debrief_coach_api_sessions__session_id__debrief_coach_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DebriefCoachRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DebriefCoachResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Debrief Coach",
+        "tags": [
+          "sessions"
         ]
       }
     },

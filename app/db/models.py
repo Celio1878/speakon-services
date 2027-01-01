@@ -229,3 +229,24 @@ class UserSettings(SQLModel, table=True):
     vad_patience: str = Field(default="natural", max_length=16)
     stt_model_size: str = Field(default="small", max_length=16)
     timezone: str = Field(default="UTC", max_length=64)
+
+
+class DrillItem(SQLModel, table=True):
+    """Persisted mastery state for recurring grammar rules and flagged pronunciation words."""
+
+    __tablename__ = "drill_items"
+    __table_args__ = (UniqueConstraint("user_id", "kind", "language", "item_key", name="uq_drill_item_user_key"),)
+
+    id: str = Field(default_factory=new_uuid, primary_key=True)
+    user_id: str = Field(
+        sa_column=Column(String, ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    )
+    kind: str = Field(max_length=24, index=True)
+    language: str = Field(max_length=16, index=True)
+    item_key: str = Field(max_length=120, index=True)
+    label: str = Field(max_length=160)
+    example_original: str | None = Field(default=None)
+    example_corrected: str | None = Field(default=None)
+    status: str = Field(default="focus", max_length=24, index=True)
+    practice_count: int = Field(default=0)
+    updated_at: datetime = Field(default_factory=utc_now, index=True)

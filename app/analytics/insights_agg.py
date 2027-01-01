@@ -94,32 +94,36 @@ def build_recommendations(
     gram_items: list[GrammarCategoryInsight],
     flagged: list[FlaggedWordInsight],
     avg_words: float,
+    mastered_keys: set[tuple[str, str]] | None = None,
 ) -> list[CoachingRecommendation]:
-    """Generate prioritized actionable practice recommendations."""
+    """Generate prioritized actionable recommendations excluding mastered drill items."""
     recs: list[CoachingRecommendation] = []
+    skip = mastered_keys or set()
     fallback_lang = language or (lang_items[0].language if lang_items else "en")
-    if gram_items:
+    gram_pick = next((g for g in gram_items if ("grammar", g.category.lower()) not in skip), None)
+    if gram_pick:
         recs.append(
             CoachingRecommendation(
                 kind="grammar",
                 priority=1,
                 title_key="focusGrammar",
                 target_language=fallback_lang,
-                focus_value=gram_items[0].category,
+                focus_value=gram_pick.category,
                 practice_topic="daily-life",
-                practice_sentence=gram_items[0].latest_corrected,
+                practice_sentence=gram_pick.latest_corrected,
             )
         )
-    if flagged:
+    pron_pick = next((f for f in flagged if ("pronunciation", f.word.lower()) not in skip), None)
+    if pron_pick:
         recs.append(
             CoachingRecommendation(
                 kind="pronunciation",
                 priority=2,
                 title_key="focusPronunciation",
-                target_language=flagged[0].language,
-                focus_value=flagged[0].word,
+                target_language=pron_pick.language,
+                focus_value=pron_pick.word,
                 practice_topic="small-talk",
-                practice_sentence=flagged[0].word,
+                practice_sentence=pron_pick.word,
             )
         )
     if avg_words < 8.0:

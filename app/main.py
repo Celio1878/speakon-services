@@ -16,6 +16,7 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from sqlmodel import Session
 
+from app.analytics.drills_router import router as drills_router
 from app.analytics.router import router as analytics_router
 from app.auth.deps import LANDeviceAuthMiddleware
 from app.auth.mailer import Mailer, SMTPResendMailer
@@ -34,6 +35,7 @@ from app.mandarin.seeder import seed_mandarin_curriculum
 from app.pairing.router import router as pairing_router
 from app.pipeline.audio_store import LocalAudioStore
 from app.pipeline.orchestrator import VoiceTurnOrchestrator
+from app.sessions.debrief_router import router as debrief_router
 from app.sessions.router import router as sessions_router
 from app.sessions.seeds import seed_roleplays
 from app.sessions.voices_router import router as voices_router
@@ -235,8 +237,10 @@ def create_app(
 
     application.include_router(auth_router)
     application.include_router(sessions_router)
+    application.include_router(debrief_router)
     application.include_router(voices_router)
     application.include_router(analytics_router)
+    application.include_router(drills_router)
     application.include_router(pairing_router)
     application.include_router(mandarin_router)
 

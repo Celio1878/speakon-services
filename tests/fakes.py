@@ -176,6 +176,14 @@ class FakeLLMProvider:
                     ],
                 }
             )
+        if name == "DebriefCoachResponse":
+            return response_model.model_validate(
+                {
+                    "strengths": ["Clear natural rhythm", "Good everyday vocabulary"],
+                    "top_fixes": ["Check verb tense consistency", "Pause slightly before long phrases"],
+                    "next_challenge": "Describe your ideal weekend in 3 connected sentences.",
+                }
+            )
         if name == "HintDraft":
             return response_model.model_validate(
                 {
