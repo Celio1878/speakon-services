@@ -358,9 +358,7 @@ async def submit_turn(
     prefs = json.loads(user_settings.voice_preferences_json or "{}") if user_settings else {}
     resolved_voice = voice or (prefs.get(conv.target_language) if isinstance(prefs, dict) else None)
     resolved_speed = tts_speed if tts_speed is not None else (user_settings.tts_speed if user_settings else 1.0)
-    stt_size: STTModelSize = (
-        "medium" if (user_settings and user_settings.stt_model_size == "medium") else "small"
-    )
+    stt_size: STTModelSize = "medium" if (user_settings and user_settings.stt_model_size == "medium") else "small"
     orchestrator: VoiceTurnOrchestrator = request.app.state.orchestrator
 
     result = await orchestrator.execute_turn(
