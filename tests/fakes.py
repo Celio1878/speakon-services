@@ -52,6 +52,8 @@ class FakeLLMProvider:
             ModelInfo(name="qwen3.5:9b", role="deep", size_bytes=6_600_000_000, available=True),
             ModelInfo(name="llama3.1:latest", role="alt", size_bytes=4_900_000_000, available=True),
         ]
+        self.last_num_predict: int | None = None
+        self.last_num_ctx: int | None = None
 
     async def list_models(self) -> list[ModelInfo]:
         return list(self._models)
@@ -63,7 +65,11 @@ class FakeLLMProvider:
         model: str | None = None,
         target_language: str = "en",
         think: bool = False,
+        num_predict: int = 800,
+        num_ctx: int = 8192,
     ) -> TutorReply:
+        self.last_num_predict = num_predict
+        self.last_num_ctx = num_ctx
         if target_language.lower() == "zh":
             reply = TutorReply(reply="你好！今天怎么样？", translation="Olá! Como você está hoje?")
             return enrich_mandarin_reply(reply)

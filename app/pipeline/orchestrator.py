@@ -23,6 +23,7 @@ from app.db.models import (
 from app.llm.base import ChatMessage, LLMProvider, TutorReply
 from app.llm.pinyin import enrich_mandarin_reply
 from app.llm.prompts import build_tutor_messages
+from app.llm.reply_length import resolve_turn_budget
 from app.pipeline.audio_store import LocalAudioStore
 from app.pipeline.pronunciation import PronunciationResult, compute_pronunciation_score
 from app.pipeline.speech_guards import clean_whisper_transcript
@@ -71,6 +72,7 @@ class VoiceTurnOrchestrator:
         voice: str | None = None,
         stt_model_size: STTModelSize = "small",
         tts_speed: float = 1.0,
+        reply_length: str = "natural",
         on_stt: Callable[[Transcript, PronunciationResult], Awaitable[None]] | None = None,
         on_llm: Callable[[TutorReply], Awaitable[None]] | None = None,
         on_tts_chunk: Callable[[str, AudioChunk], Awaitable[None]] | None = None,
@@ -135,7 +137,7 @@ class VoiceTurnOrchestrator:
             select(MessageTurn).where(MessageTurn.session_id == conv.id).order_by(MessageTurn.turn_index.asc())  # type: ignore[attr-defined]
         ).all()
         history_msgs: list[ChatMessage] = []
-        for past in prior_turns[-8:]:
+        for past in prior_turns[-14:]:
             if past.user_text.strip():
                 history_msgs.append(ChatMessage(role="user", content=past.user_text))
             history_msgs.append(ChatMessage(role="assistant", content=past.assistant_reply))
@@ -146,6 +148,7 @@ class VoiceTurnOrchestrator:
             if preset is not None:
                 roleplay_directive = f"{preset.title} — {preset.system_directive}"
 
+        budget = resolve_turn_budget(reply_length, user_text)
         messages = build_tutor_messages(
             user_text,
             target_language=conv.target_language,
@@ -155,6 +158,7 @@ class VoiceTurnOrchestrator:
             roleplay=roleplay_directive,
             history=history_msgs,
             low_confidence_words=pronunciation.flagged_words if pronunciation else None,
+            reply_length=reply_length,
         )
 
         selected_model = model_override or conv.model_name or self._settings.llm_fast_model
@@ -164,6 +168,8 @@ class VoiceTurnOrchestrator:
             model=selected_model,
             target_language=conv.target_language,
             think=False,
+            num_predict=budget.num_predict,
+            num_ctx=budget.num_ctx,
         )
         if conv.target_language.lower() == "zh":
             reply = enrich_mandarin_reply(reply)

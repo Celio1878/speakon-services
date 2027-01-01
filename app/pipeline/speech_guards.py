@@ -84,11 +84,28 @@ def is_echoed_tutor_reply(user_text: str, reply_text: str) -> bool:
 
 
 def is_repetitive_tutor_reply(candidate: str, recent_replies: list[str]) -> bool:
-    """Detect when a candidate tutor reply repeats a recent tutor message."""
+    """Detect when a candidate tutor reply closely repeats a recent tutor message (Jaccard-based)."""
     cand_norm = normalize_for_comparison(candidate)
     if not cand_norm or not recent_replies:
         return False
-    return any(cand_norm == normalize_for_comparison(p) or _overlap(candidate, p) >= 0.65 for p in recent_replies[-4:])
+    cand_tokens = _tokens(cand_norm)
+    cand_set = set(cand_tokens)
+    for prev in recent_replies[-4:]:
+        prev_norm = normalize_for_comparison(prev)
+        if not prev_norm:
+            continue
+        if cand_norm == prev_norm:
+            return True
+        prev_tokens = _tokens(prev_norm)
+        if not cand_tokens or not prev_tokens:
+            continue
+        # Never discard a long story/explanation just because it shares words with a short earlier reply.
+        if len(cand_tokens) >= 2.2 * len(prev_tokens) or len(prev_tokens) >= 2.2 * len(cand_tokens):
+            continue
+        prev_set = set(prev_tokens)
+        if (len(cand_set & prev_set) / max(1, len(cand_set | prev_set))) >= 0.72:
+            return True
+    return False
 
 
 def pick_varied_safe_fallback(language: str, recent_replies: list[str] | None = None) -> str:

@@ -108,6 +108,7 @@ class UserSettingsResponse(BaseModel):
     voice_preferences: dict[str, str] = Field(default_factory=dict)
     vad_patience: Literal["quick", "natural", "patient"] = "natural"
     stt_model_size: Literal["small", "medium"] = "small"
+    reply_length: Literal["short", "natural", "detailed"] = "natural"
     timezone: str
 
 
@@ -123,6 +124,7 @@ class UserSettingsUpdate(BaseModel):
     voice_preferences: dict[str, str] | None = None
     vad_patience: Literal["quick", "natural", "patient"] | None = None
     stt_model_size: Literal["small", "medium"] | None = None
+    reply_length: Literal["short", "natural", "detailed"] | None = None
     timezone: str | None = Field(default=None, max_length=64)
 
 
@@ -131,6 +133,7 @@ def _serialize_user_settings(row: UserSettings) -> UserSettingsResponse:
     prefs = raw_prefs if isinstance(raw_prefs, dict) else {}
     patience = row.vad_patience if row.vad_patience in ("quick", "natural", "patient") else "natural"
     stt_size = row.stt_model_size if row.stt_model_size in ("small", "medium") else "small"
+    reply_len = row.reply_length if row.reply_length in ("short", "natural", "detailed") else "natural"
     return UserSettingsResponse(
         native_lang=row.native_lang,
         target_lang=row.target_lang,
@@ -141,6 +144,7 @@ def _serialize_user_settings(row: UserSettings) -> UserSettingsResponse:
         voice_preferences={str(k): str(v) for k, v in prefs.items()},
         vad_patience=patience,  # type: ignore[arg-type]
         stt_model_size=stt_size,  # type: ignore[arg-type]
+        reply_length=reply_len,  # type: ignore[arg-type]
         timezone=row.timezone,
     )
 

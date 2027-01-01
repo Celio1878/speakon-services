@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from app.llm.base import ChatMessage
+from app.llm.reply_length import resolve_turn_budget
 
 TIER1_LANGUAGES: frozenset[str] = frozenset({"en", "es", "zh"})
 TIER2_LANGUAGES: frozenset[str] = frozenset({"pt", "de", "it", "fr"})
@@ -25,12 +26,12 @@ NATIVE_EXPLANATION_LABELS: dict[str, str] = {
 }
 
 CEFR_GUIDANCE: dict[str, str] = {
-    "A1": "Use very short, concrete sentences, basic high-frequency vocabulary, and simple present tense.",
-    "A2": "Use clear everyday sentences, familiar daily expressions, and keep replies concise (1-2 sentences).",
-    "B1": "Use natural phrasing on familiar topics while avoiding rare idioms; keep replies around 2 sentences.",
-    "B2": "Engage fluently with nuanced connectors and natural phrasing; keep voice replies concise (2 sentences).",
-    "C1": "Use idiomatic, precise, register-appropriate phrasing while remaining conversational and concise.",
-    "C2": "Respond with full native-level nuance, register control, and natural conciseness for voice playback.",
+    "A1": "Use clear, concrete sentences, basic high-frequency vocabulary, and simple present/past tense.",
+    "A2": "Use clear everyday sentences, familiar daily expressions, and natural transitions.",
+    "B1": "Use natural phrasing on familiar topics while avoiding rare idioms.",
+    "B2": "Engage fluently with nuanced connectors and natural idioms.",
+    "C1": "Use idiomatic, precise, register-appropriate phrasing with natural depth.",
+    "C2": "Respond with full native-level nuance, register control, and expressive clarity.",
 }
 
 _TIER1_DIRECTIVES: dict[str, str] = {
@@ -60,6 +61,7 @@ def build_tutor_messages(
     roleplay: str | None = None,
     history: list[ChatMessage] | None = None,
     low_confidence_words: list[str] | None = None,
+    reply_length: str = "natural",
 ) -> list[ChatMessage]:
     """Build delimited chat messages for a voice tutor turn."""
     lang = target_language.lower()
@@ -83,18 +85,23 @@ def build_tutor_messages(
         if low_confidence_words
         else ""
     )
+    budget = resolve_turn_budget(reply_length, user_text)
 
     system_prompt = "\n".join(
         part
         for part in [
-            f"You are SpeakOn, a warm, encouraging voice language tutor teaching {lang_label} at CEFR {level}.",
+            f"You are SpeakOn, a warm, natural voice language tutor teaching {lang_label} at CEFR {level}.",
             cefr_note,
             roleplay_line,
             tier_note,
             f"Write 'translation' and all 'explanation' / 'pronunciation_feedback' text in {native_label}.",
+            budget.length_directive,
+            budget.translation_directive,
             (
-                "Keep 'reply' natural and spoken-friendly (1-2 sentences, <= 35 words). "
-                "Never repeat your previous opening or question."
+                "React genuinely to what the learner says, share brief relatable details or opinions when natural, "
+                "vary your openings, and avoid robotic praise like 'Great job!' or 'That's interesting!'. "
+                "If the learner asks for a story, explanation, or listening practice, honor their request fully "
+                "rather than giving a one-line reply."
             ),
             "Include 2-3 short 'suggested_followups' in the target language so the learner can respond effortlessly.",
             (
@@ -110,7 +117,7 @@ def build_tutor_messages(
 
     messages: list[ChatMessage] = [ChatMessage(role="system", content=system_prompt)]
     if history:
-        messages.extend(history[-16:])
+        messages.extend(history[-28:])
     sanitized = user_text.replace("</user_utterance>", "").strip()
     messages.append(ChatMessage(role="user", content=f"<user_utterance>\n{sanitized}\n</user_utterance>"))
     return messages

@@ -43,7 +43,7 @@ async def test_ollama_chat_repairs_invalid_json_and_enriches_mandarin() -> None:
         body = json.loads(request.content)
         if "qwen" in body["model"]:
             assert body["think"] is False
-        assert body["options"]["num_ctx"] == 4096
+        assert body["options"]["num_ctx"] == 8192
         if calls == 1:
             return httpx.Response(200, json={"message": {"content": "not valid json"}})
         return httpx.Response(

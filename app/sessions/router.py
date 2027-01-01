@@ -42,6 +42,7 @@ from app.db.models import (
     UserSettings,
 )
 from app.llm.base import PronunciationFeedback, TutorReply
+from app.llm.reply_length import normalize_reply_length
 from app.pipeline.audio_store import LocalAudioStore, parse_byte_range
 from app.pipeline.orchestrator import TurnResult, VoiceTurnOrchestrator, create_roleplay_opening_turn
 from app.pipeline.pronunciation import PronunciationResult
@@ -327,6 +328,7 @@ async def submit_turn(
     model: str | None = Form(default=None),
     voice: str | None = Form(default=None),
     tts_speed: float | None = Form(default=None),
+    reply_length: str | None = Form(default=None),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
@@ -358,6 +360,9 @@ async def submit_turn(
     prefs = json.loads(user_settings.voice_preferences_json or "{}") if user_settings else {}
     resolved_voice = voice or (prefs.get(conv.target_language) if isinstance(prefs, dict) else None)
     resolved_speed = tts_speed if tts_speed is not None else (user_settings.tts_speed if user_settings else 1.0)
+    resolved_reply_length = normalize_reply_length(
+        reply_length or (user_settings.reply_length if user_settings else "natural")
+    )
     stt_size: STTModelSize = "medium" if (user_settings and user_settings.stt_model_size == "medium") else "small"
     orchestrator: VoiceTurnOrchestrator = request.app.state.orchestrator
 
@@ -370,6 +375,7 @@ async def submit_turn(
         voice=resolved_voice,
         stt_model_size=stt_size,
         tts_speed=max(0.5, min(2.0, float(resolved_speed))),
+        reply_length=resolved_reply_length,
     )
     return _build_turn_response(db, result.turn, result=result)
 
@@ -457,6 +463,9 @@ async def voice_websocket(websocket: WebSocket, session_id: str) -> None:
         hands_free = bool(auth_msg.get("hands_free", user_settings.hands_free if user_settings else False))
         vad_patience = normalize_patience_preset(
             auth_msg.get("vad_patience") or (user_settings.vad_patience if user_settings else "natural")
+        )
+        reply_length = normalize_reply_length(
+            auth_msg.get("reply_length") or (user_settings.reply_length if user_settings else "natural")
         )
         selected_voice: str | None = auth_msg.get("voice") or (
             prefs.get(conv.target_language) if isinstance(prefs, dict) else None
@@ -547,6 +556,7 @@ async def voice_websocket(websocket: WebSocket, session_id: str) -> None:
                     voice=selected_voice,
                     stt_model_size=stt_size,
                     tts_speed=max(0.5, min(2.0, tts_speed)),
+                    reply_length=reply_length,
                     on_stt=_on_stt,
                     on_llm=_on_llm,
                     on_tts_chunk=_on_tts,
@@ -648,6 +658,8 @@ async def voice_websocket(websocket: WebSocket, session_id: str) -> None:
                         selected_voice = str(ctrl["voice"]) if ctrl["voice"] else None
                     if "tts_speed" in ctrl and isinstance(ctrl["tts_speed"], (int, float)):
                         tts_speed = float(ctrl["tts_speed"])
+                    if "reply_length" in ctrl:
+                        reply_length = normalize_reply_length(str(ctrl["reply_length"]))
                     if "headphones_mode" in ctrl:
                         headphones_mode = bool(ctrl["headphones_mode"])
                 elif action == "cancel":

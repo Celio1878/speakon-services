@@ -91,14 +91,15 @@ class OllamaLLMProvider:
         model: str,
         think: bool,
         schema: dict[str, Any],
-        num_predict: int = 320,
+        num_predict: int = 800,
+        num_ctx: int = 8192,
     ) -> str:
         body: dict[str, Any] = {
             "model": model,
             "messages": [m.model_dump() for m in messages],
             "stream": False,
             "format": schema,
-            "options": {"num_ctx": 4096, "temperature": 0.6, "num_predict": num_predict},
+            "options": {"num_ctx": num_ctx, "temperature": 0.65, "num_predict": num_predict},
         }
         if "qwen" in model.lower():
             body["think"] = think
@@ -119,12 +120,21 @@ class OllamaLLMProvider:
         model: str | None = None,
         target_language: str = "en",
         think: bool = False,
+        num_predict: int = 800,
+        num_ctx: int = 8192,
     ) -> TutorReply:
         """Send chat prompt to Ollama, parse TutorReply JSON (1 repair retry), and enrich Mandarin."""
         selected_model = model or self._settings.llm_fast_model
         schema = TutorReply.model_json_schema()
 
-        raw = await self._raw_chat(messages, model=selected_model, think=think, schema=schema)
+        raw = await self._raw_chat(
+            messages,
+            model=selected_model,
+            think=think,
+            schema=schema,
+            num_predict=num_predict,
+            num_ctx=num_ctx,
+        )
         parsed = _parse_tutor_reply(raw)
 
         if parsed is None:
@@ -136,9 +146,16 @@ class OllamaLLMProvider:
                         f"{json.dumps(schema)}"
                     ),
                 ),
-                ChatMessage(role="user", content=raw[:2000]),
+                ChatMessage(role="user", content=raw[:6000]),
             ]
-            repaired_raw = await self._raw_chat(repair_messages, model=selected_model, think=False, schema=schema)
+            repaired_raw = await self._raw_chat(
+                repair_messages,
+                model=selected_model,
+                think=False,
+                schema=schema,
+                num_predict=num_predict,
+                num_ctx=num_ctx,
+            )
             parsed = _parse_tutor_reply(repaired_raw)
             if parsed is None:
                 sanitized_fallback = sanitize_assistant_text(raw)
@@ -164,7 +181,14 @@ class OllamaLLMProvider:
                 ),
             ]
             retried = _parse_tutor_reply(
-                await self._raw_chat(retry_msgs, model=selected_model, think=False, schema=schema)
+                await self._raw_chat(
+                    retry_msgs,
+                    model=selected_model,
+                    think=False,
+                    schema=schema,
+                    num_predict=num_predict,
+                    num_ctx=num_ctx,
+                )
             )
             if retried is not None:
                 retried.reply = sanitize_assistant_text(retried.reply)

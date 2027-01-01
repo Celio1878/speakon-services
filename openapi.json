@@ -205,6 +205,17 @@
             ],
             "title": "Model"
           },
+          "reply_length": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply Length"
+          },
           "text": {
             "anyOf": [
               {
@@ -2631,6 +2642,16 @@
             "title": "Pinyin Mode",
             "type": "string"
           },
+          "reply_length": {
+            "default": "natural",
+            "enum": [
+              "short",
+              "natural",
+              "detailed"
+            ],
+            "title": "Reply Length",
+            "type": "string"
+          },
           "script": {
             "title": "Script",
             "type": "string"
@@ -2723,6 +2744,22 @@
               }
             ],
             "title": "Pinyin Mode"
+          },
+          "reply_length": {
+            "anyOf": [
+              {
+                "enum": [
+                  "short",
+                  "natural",
+                  "detailed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply Length"
           },
           "script": {
             "anyOf": [

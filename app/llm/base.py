@@ -67,6 +67,8 @@ class LLMProvider(Protocol):
         model: str | None = None,
         target_language: str = "en",
         think: bool = False,
+        num_predict: int = 800,
+        num_ctx: int = 8192,
     ) -> TutorReply:
         """Generate a validated structured TutorReply."""
         ...

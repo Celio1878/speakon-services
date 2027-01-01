@@ -228,6 +228,7 @@ class UserSettings(SQLModel, table=True):
     voice_preferences_json: str = Field(default="{}")
     vad_patience: str = Field(default="natural", max_length=16)
     stt_model_size: str = Field(default="small", max_length=16)
+    reply_length: str = Field(default="natural", max_length=16)
     timezone: str = Field(default="UTC", max_length=64)
 
 
