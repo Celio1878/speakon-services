@@ -312,11 +312,25 @@ async def delete_session(
     session_id: str,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
 ) -> None:
-    """Delete a conversation session owned by the current user."""
+    """Delete a conversation session owned by the current user and unlink its WAV files."""
     conv = _get_owned_session(db, session_id=session_id, user_id=user.id)
+    turns = db.exec(select(MessageTurn).where(MessageTurn.session_id == conv.id)).all()
+    audio_ids: list[str] = []
+    for turn in turns:
+        if turn.user_audio_id:
+            audio_ids.append(turn.user_audio_id)
+        try:
+            parsed = json.loads(turn.assistant_audio_ids_json or "[]")
+            if isinstance(parsed, list):
+                audio_ids.extend(str(x) for x in parsed if x)
+        except (json.JSONDecodeError, TypeError):
+            pass
     db.delete(conv)
     db.commit()
+    if audio_ids:
+        LocalAudioStore(settings.data_dir).delete_many(user_id=user.id, audio_ids=audio_ids)
 
 
 @router.post("/api/sessions/{session_id}/turn", response_model=TurnResponse)

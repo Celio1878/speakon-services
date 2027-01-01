@@ -40,6 +40,8 @@ from app.sessions.debrief_router import router as debrief_router
 from app.sessions.router import router as sessions_router
 from app.sessions.seeds import seed_roleplays
 from app.sessions.voices_router import router as voices_router
+from app.storage.router import router as storage_router
+from app.storage.service import run_startup_hygiene
 from app.stt.base import STTProvider
 from app.stt.faster_whisper import FasterWhisperSTTProvider
 from app.tts.base import TTSProvider
@@ -146,6 +148,12 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        try:
+            run_startup_hygiene(engine, cfg.data_dir)
+        except Exception as exc:  # noqa: BLE001
+            import structlog
+
+            structlog.get_logger(__name__).warning("startup_storage_hygiene_failed", error=str(exc))
         yield
         if hasattr(active_llm, "aclose"):
             await active_llm.aclose()
@@ -262,6 +270,7 @@ def create_app(
     application.include_router(drills_router)
     application.include_router(pairing_router)
     application.include_router(mandarin_router)
+    application.include_router(storage_router)
 
     return application
 

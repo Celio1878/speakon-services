@@ -69,6 +69,7 @@ def _ensure_sqlite_upgrade_columns(engine: Engine) -> None:
             ("vad_patience", "TEXT NOT NULL DEFAULT 'natural'"),
             ("stt_model_size", "TEXT NOT NULL DEFAULT 'small'"),
             ("reply_length", "TEXT NOT NULL DEFAULT 'natural'"),
+            ("audio_retention_days", "INTEGER NOT NULL DEFAULT 0"),
         ],
     }
     with engine.begin() as conn:

@@ -229,6 +229,7 @@ class UserSettings(SQLModel, table=True):
     vad_patience: str = Field(default="natural", max_length=16)
     stt_model_size: str = Field(default="small", max_length=16)
     reply_length: str = Field(default="natural", max_length=16)
+    audio_retention_days: int = Field(default=0)
     timezone: str = Field(default="UTC", max_length=64)
 
 

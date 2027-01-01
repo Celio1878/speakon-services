@@ -649,6 +649,20 @@
         "title": "DebriefCorrection",
         "type": "object"
       },
+      "DeleteOldSessionsRequest": {
+        "description": "Request body for deleting old conversation sessions and their WAV files.",
+        "properties": {
+          "older_than_days": {
+            "default": 90,
+            "maximum": 3650.0,
+            "minimum": 1.0,
+            "title": "Older Than Days",
+            "type": "integer"
+          }
+        },
+        "title": "DeleteOldSessionsRequest",
+        "type": "object"
+      },
       "DissectRequest": {
         "description": "Sentence Dissector payload.",
         "properties": {
@@ -1620,6 +1634,20 @@
         "title": "PronunciationWord",
         "type": "object"
       },
+      "PruneAudioRequest": {
+        "description": "Request body for pruning old session WAV files while keeping transcripts.",
+        "properties": {
+          "older_than_days": {
+            "default": 30,
+            "maximum": 3650.0,
+            "minimum": 0.0,
+            "title": "Older Than Days",
+            "type": "integer"
+          }
+        },
+        "title": "PruneAudioRequest",
+        "type": "object"
+      },
       "ReadyResponse": {
         "description": "Comprehensive readiness diagnostics response.",
         "properties": {
@@ -2072,6 +2100,99 @@
           "daily"
         ],
         "title": "SpeakingTimeResponse",
+        "type": "object"
+      },
+      "StorageCleanupResponse": {
+        "description": "Result summary for any local storage cleanup action.",
+        "properties": {
+          "bytes_freed": {
+            "title": "Bytes Freed",
+            "type": "integer"
+          },
+          "files_deleted": {
+            "title": "Files Deleted",
+            "type": "integer"
+          },
+          "sessions_deleted": {
+            "default": 0,
+            "title": "Sessions Deleted",
+            "type": "integer"
+          },
+          "turns_updated": {
+            "default": 0,
+            "title": "Turns Updated",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "files_deleted",
+          "bytes_freed"
+        ],
+        "title": "StorageCleanupResponse",
+        "type": "object"
+      },
+      "StorageSummaryResponse": {
+        "description": "Owner-scoped local disk usage breakdown.",
+        "properties": {
+          "disk_free_bytes": {
+            "title": "Disk Free Bytes",
+            "type": "integer"
+          },
+          "orphaned_audio_bytes": {
+            "title": "Orphaned Audio Bytes",
+            "type": "integer"
+          },
+          "orphaned_audio_files": {
+            "title": "Orphaned Audio Files",
+            "type": "integer"
+          },
+          "sessions_count": {
+            "title": "Sessions Count",
+            "type": "integer"
+          },
+          "sqlite_db_bytes": {
+            "title": "Sqlite Db Bytes",
+            "type": "integer"
+          },
+          "tts_cache_bytes": {
+            "title": "Tts Cache Bytes",
+            "type": "integer"
+          },
+          "tts_cache_files": {
+            "title": "Tts Cache Files",
+            "type": "integer"
+          },
+          "tts_cache_limit_bytes": {
+            "title": "Tts Cache Limit Bytes",
+            "type": "integer"
+          },
+          "turns_count": {
+            "title": "Turns Count",
+            "type": "integer"
+          },
+          "user_audio_bytes": {
+            "title": "User Audio Bytes",
+            "type": "integer"
+          },
+          "user_audio_files": {
+            "title": "User Audio Files",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "user_audio_bytes",
+          "user_audio_files",
+          "orphaned_audio_bytes",
+          "orphaned_audio_files",
+          "tts_cache_bytes",
+          "tts_cache_files",
+          "tts_cache_limit_bytes",
+          "sqlite_db_bytes",
+          "sessions_count",
+          "turns_count",
+          "disk_free_bytes"
+        ],
+        "title": "StorageSummaryResponse",
         "type": "object"
       },
       "StoryGenerateRequest": {
@@ -2630,6 +2751,16 @@
       "UserSettingsResponse": {
         "description": "User preferences payload.",
         "properties": {
+          "audio_retention_days": {
+            "default": 0,
+            "enum": [
+              0,
+              30,
+              90
+            ],
+            "title": "Audio Retention Days",
+            "type": "integer"
+          },
           "hands_free": {
             "title": "Hands Free",
             "type": "boolean"
@@ -2710,6 +2841,22 @@
       "UserSettingsUpdate": {
         "description": "Partial update to user settings.",
         "properties": {
+          "audio_retention_days": {
+            "anyOf": [
+              {
+                "enum": [
+                  0,
+                  30,
+                  90
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audio Retention Days"
+          },
           "hands_free": {
             "anyOf": [
               {
@@ -5348,7 +5495,7 @@
     },
     "/api/sessions/{session_id}": {
       "delete": {
-        "description": "Delete a conversation session owned by the current user.",
+        "description": "Delete a conversation session owned by the current user and unlink its WAV files.",
         "operationId": "delete_session_api_sessions__session_id__delete",
         "parameters": [
           {
@@ -5651,6 +5798,181 @@
         "summary": "Submit Turn",
         "tags": [
           "sessions"
+        ]
+      }
+    },
+    "/api/storage/clear-tts-cache": {
+      "post": {
+        "description": "Clear all cached TTS WAV entries.",
+        "operationId": "storage_clear_tts_cache_api_storage_clear_tts_cache_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageCleanupResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Storage Clear Tts Cache",
+        "tags": [
+          "storage"
+        ]
+      }
+    },
+    "/api/storage/delete-old-sessions": {
+      "post": {
+        "description": "Delete old conversation sessions and all associated WAV files.",
+        "operationId": "storage_delete_old_sessions_api_storage_delete_old_sessions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteOldSessionsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageCleanupResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Storage Delete Old Sessions",
+        "tags": [
+          "storage"
+        ]
+      }
+    },
+    "/api/storage/prune-audio": {
+      "post": {
+        "description": "Delete WAV audio older than N days while preserving transcripts and analytics.",
+        "operationId": "storage_prune_audio_api_storage_prune_audio_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PruneAudioRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageCleanupResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Storage Prune Audio",
+        "tags": [
+          "storage"
+        ]
+      }
+    },
+    "/api/storage/summary": {
+      "get": {
+        "description": "Return local disk usage breakdown for the authenticated user.",
+        "operationId": "storage_summary_api_storage_summary_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageSummaryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Storage Summary",
+        "tags": [
+          "storage"
+        ]
+      }
+    },
+    "/api/storage/sweep-orphans": {
+      "post": {
+        "description": "Remove orphaned WAV files not referenced by any persisted turn.",
+        "operationId": "storage_sweep_orphans_api_storage_sweep_orphans_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageCleanupResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Storage Sweep Orphans",
+        "tags": [
+          "storage"
         ]
       }
     },

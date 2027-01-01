@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import re
 import tempfile
+from collections.abc import Iterable
 from pathlib import Path
 from uuid import UUID
 
@@ -82,3 +83,23 @@ class LocalAudioStore:
         if not str(candidate).startswith(f"{user_dir}{os.sep}"):
             return None
         return candidate if candidate.is_file() else None
+
+    def delete_audio(self, *, user_id: str, audio_id: str) -> int:
+        """Delete a single owner-scoped WAV file and return freed bytes (0 if absent)."""
+        target = self.resolve_owned_audio(user_id=user_id, audio_id=audio_id)
+        if target is None:
+            return 0
+        size = target.stat().st_size
+        target.unlink(missing_ok=True)
+        return size
+
+    def delete_many(self, *, user_id: str, audio_ids: Iterable[str]) -> tuple[int, int]:
+        """Delete multiple owner-scoped WAV files, returning (files_deleted, bytes_freed)."""
+        files_deleted = 0
+        bytes_freed = 0
+        for audio_id in audio_ids:
+            freed = self.delete_audio(user_id=user_id, audio_id=audio_id)
+            if freed > 0:
+                files_deleted += 1
+                bytes_freed += freed
+        return files_deleted, bytes_freed

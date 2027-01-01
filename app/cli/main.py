@@ -127,6 +127,30 @@ def restore(backup_file: Path = typer.Argument(..., help="Path to SQLite backup 
 
 
 @cli.command()
+def storage(
+    clean_cache: bool = typer.Option(False, "--clean-cache", help="Clear cached TTS WAV files."),
+    sweep_orphans: bool = typer.Option(False, "--sweep-orphans", help="Remove orphaned WAV files."),
+) -> None:
+    """Inspect or clean local SpeakOn audio and TTS cache storage."""
+    from app.storage.service import clear_tts_cache, sweep_orphaned_audio
+    from app.tts.cache import TTSDiskCache
+
+    settings = get_settings()
+    if clean_cache:
+        res = clear_tts_cache(settings.data_dir)
+        mb = res["bytes_freed"] / (1024 * 1024)
+        typer.echo(f"Cleared TTS cache: {res['files_deleted']} files, {mb:.2f} MB freed")
+    if sweep_orphans:
+        engine = create_db_engine(settings)
+        with Session(engine) as db:
+            for user in db.exec(select(User)).all():
+                res = sweep_orphaned_audio(db, user_id=user.id, data_dir=settings.data_dir)
+                typer.echo(f"Swept orphans for {user.email}: {res['files_deleted']} files, {res['bytes_freed']} B")
+    files, total = TTSDiskCache(settings.data_dir / "tts_cache").stats()
+    typer.echo(f"TTS cache now: {files} files ({total / (1024 * 1024):.2f} MB)")
+
+
+@cli.command()
 def pair(
     email: str = typer.Option(..., "--email", help="Verified learner email owning the paired device."),
 ) -> None:
