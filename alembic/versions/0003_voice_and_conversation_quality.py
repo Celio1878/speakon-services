@@ -11,7 +11,7 @@ from collections.abc import Sequence
 
 import sqlalchemy as sa
 
-from alembic import op
+from app.core.alembic_helpers import add_column_if_missing, drop_column_if_exists
 
 revision: str = "0003_voice_conv_quality"
 down_revision: str | Sequence[str] | None = "0002_phase5_mandarin_studio"
@@ -20,20 +20,24 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
-    with op.batch_alter_table("message_turns") as batch_op:
-        batch_op.add_column(sa.Column("pronunciation_feedback_json", sa.String(), nullable=True))
-        batch_op.add_column(sa.Column("suggested_followups_json", sa.String(), nullable=False, server_default="[]"))
-    with op.batch_alter_table("user_settings") as batch_op:
-        batch_op.add_column(sa.Column("voice_preferences_json", sa.String(), nullable=False, server_default="{}"))
-        batch_op.add_column(sa.Column("vad_patience", sa.String(length=16), nullable=False, server_default="natural"))
-        batch_op.add_column(sa.Column("stt_model_size", sa.String(length=16), nullable=False, server_default="small"))
+    add_column_if_missing("message_turns", sa.Column("pronunciation_feedback_json", sa.String(), nullable=True))
+    add_column_if_missing(
+        "message_turns", sa.Column("suggested_followups_json", sa.String(), nullable=False, server_default="[]")
+    )
+    add_column_if_missing(
+        "user_settings", sa.Column("voice_preferences_json", sa.String(), nullable=False, server_default="{}")
+    )
+    add_column_if_missing(
+        "user_settings", sa.Column("vad_patience", sa.String(length=16), nullable=False, server_default="natural")
+    )
+    add_column_if_missing(
+        "user_settings", sa.Column("stt_model_size", sa.String(length=16), nullable=False, server_default="small")
+    )
 
 
 def downgrade() -> None:
-    with op.batch_alter_table("user_settings") as batch_op:
-        batch_op.drop_column("stt_model_size")
-        batch_op.drop_column("vad_patience")
-        batch_op.drop_column("voice_preferences_json")
-    with op.batch_alter_table("message_turns") as batch_op:
-        batch_op.drop_column("suggested_followups_json")
-        batch_op.drop_column("pronunciation_feedback_json")
+    drop_column_if_exists("user_settings", "stt_model_size")
+    drop_column_if_exists("user_settings", "vad_patience")
+    drop_column_if_exists("user_settings", "voice_preferences_json")
+    drop_column_if_exists("message_turns", "suggested_followups_json")
+    drop_column_if_exists("message_turns", "pronunciation_feedback_json")

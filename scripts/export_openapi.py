@@ -14,7 +14,7 @@ SCHEMA_PATH = ROOT / "openapi.json"
 
 def render_schema() -> str:
     """Return deterministic formatted OpenAPI JSON."""
-    schema = create_app().openapi()
+    schema = create_app(auto_init_db=False).openapi()
     return json.dumps(schema, indent=2, sort_keys=True) + "\n"
 
 

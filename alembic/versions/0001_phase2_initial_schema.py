@@ -28,8 +28,9 @@ def upgrade() -> None:
         sa.Column("created_at", sa.DateTime(), nullable=False),
         sa.Column("updated_at", sa.DateTime(), nullable=False),
         sa.PrimaryKeyConstraint("id"),
+        if_not_exists=True,
     )
-    op.create_index("ix_users_email", "users", ["email"], unique=True)
+    op.create_index("ix_users_email", "users", ["email"], unique=True, if_not_exists=True)
 
     op.create_table(
         "email_otp_codes",
@@ -43,8 +44,9 @@ def upgrade() -> None:
         sa.Column("consumed_at", sa.DateTime(), nullable=True),
         sa.Column("created_at", sa.DateTime(), nullable=False),
         sa.PrimaryKeyConstraint("id"),
+        if_not_exists=True,
     )
-    op.create_index("ix_email_otp_codes_email", "email_otp_codes", ["email"], unique=False)
+    op.create_index("ix_email_otp_codes_email", "email_otp_codes", ["email"], unique=False, if_not_exists=True)
 
     op.create_table(
         "roleplay_presets",
@@ -59,11 +61,14 @@ def upgrade() -> None:
         sa.Column("system_directive", sa.String(length=1000), nullable=False),
         sa.Column("starter_prompt", sa.String(length=500), nullable=False),
         sa.PrimaryKeyConstraint("id"),
+        if_not_exists=True,
     )
-    op.create_index("ix_roleplay_presets_slug", "roleplay_presets", ["slug"], unique=True)
-    op.create_index("ix_roleplay_presets_language", "roleplay_presets", ["language"], unique=False)
-    op.create_index("ix_roleplay_presets_cefr_level", "roleplay_presets", ["cefr_level"], unique=False)
-    op.create_index("ix_roleplay_presets_topic", "roleplay_presets", ["topic"], unique=False)
+    op.create_index("ix_roleplay_presets_slug", "roleplay_presets", ["slug"], unique=True, if_not_exists=True)
+    op.create_index("ix_roleplay_presets_language", "roleplay_presets", ["language"], unique=False, if_not_exists=True)
+    op.create_index(
+        "ix_roleplay_presets_cefr_level", "roleplay_presets", ["cefr_level"], unique=False, if_not_exists=True
+    )
+    op.create_index("ix_roleplay_presets_topic", "roleplay_presets", ["topic"], unique=False, if_not_exists=True)
 
     op.create_table(
         "auth_identities",
@@ -76,8 +81,9 @@ def upgrade() -> None:
         sa.ForeignKeyConstraint(["user_id"], ["users.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
         sa.UniqueConstraint("provider", "subject", name="uq_auth_provider_subject"),
+        if_not_exists=True,
     )
-    op.create_index("ix_auth_identities_user_id", "auth_identities", ["user_id"], unique=False)
+    op.create_index("ix_auth_identities_user_id", "auth_identities", ["user_id"], unique=False, if_not_exists=True)
 
     op.create_table(
         "auth_sessions",
@@ -93,12 +99,17 @@ def upgrade() -> None:
         sa.Column("created_at", sa.DateTime(), nullable=False),
         sa.ForeignKeyConstraint(["user_id"], ["users.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
+        if_not_exists=True,
     )
-    op.create_index("ix_auth_sessions_user_id", "auth_sessions", ["user_id"], unique=False)
-    op.create_index("ix_auth_sessions_family_id", "auth_sessions", ["family_id"], unique=False)
-    op.create_index("ix_auth_sessions_device_id", "auth_sessions", ["device_id"], unique=False)
-    op.create_index("ix_auth_sessions_access_token_hash", "auth_sessions", ["access_token_hash"], unique=True)
-    op.create_index("ix_auth_sessions_refresh_token_hash", "auth_sessions", ["refresh_token_hash"], unique=True)
+    op.create_index("ix_auth_sessions_user_id", "auth_sessions", ["user_id"], unique=False, if_not_exists=True)
+    op.create_index("ix_auth_sessions_family_id", "auth_sessions", ["family_id"], unique=False, if_not_exists=True)
+    op.create_index("ix_auth_sessions_device_id", "auth_sessions", ["device_id"], unique=False, if_not_exists=True)
+    op.create_index(
+        "ix_auth_sessions_access_token_hash", "auth_sessions", ["access_token_hash"], unique=True, if_not_exists=True
+    )
+    op.create_index(
+        "ix_auth_sessions_refresh_token_hash", "auth_sessions", ["refresh_token_hash"], unique=True, if_not_exists=True
+    )
 
     op.create_table(
         "paired_devices",
@@ -111,8 +122,9 @@ def upgrade() -> None:
         sa.Column("created_at", sa.DateTime(), nullable=False),
         sa.ForeignKeyConstraint(["user_id"], ["users.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
+        if_not_exists=True,
     )
-    op.create_index("ix_paired_devices_user_id", "paired_devices", ["user_id"], unique=False)
+    op.create_index("ix_paired_devices_user_id", "paired_devices", ["user_id"], unique=False, if_not_exists=True)
 
     op.create_table(
         "pairing_codes",
@@ -124,9 +136,10 @@ def upgrade() -> None:
         sa.Column("created_at", sa.DateTime(), nullable=False),
         sa.ForeignKeyConstraint(["user_id"], ["users.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
+        if_not_exists=True,
     )
-    op.create_index("ix_pairing_codes_user_id", "pairing_codes", ["user_id"], unique=False)
-    op.create_index("ix_pairing_codes_code_hash", "pairing_codes", ["code_hash"], unique=True)
+    op.create_index("ix_pairing_codes_user_id", "pairing_codes", ["user_id"], unique=False, if_not_exists=True)
+    op.create_index("ix_pairing_codes_code_hash", "pairing_codes", ["code_hash"], unique=True, if_not_exists=True)
 
     op.create_table(
         "user_settings",
@@ -140,6 +153,7 @@ def upgrade() -> None:
         sa.Column("timezone", sa.String(length=64), nullable=False),
         sa.ForeignKeyConstraint(["user_id"], ["users.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("user_id"),
+        if_not_exists=True,
     )
 
     op.create_table(
@@ -157,8 +171,11 @@ def upgrade() -> None:
         sa.Column("updated_at", sa.DateTime(), nullable=False),
         sa.ForeignKeyConstraint(["user_id"], ["users.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
+        if_not_exists=True,
     )
-    op.create_index("ix_conversation_sessions_user_id", "conversation_sessions", ["user_id"], unique=False)
+    op.create_index(
+        "ix_conversation_sessions_user_id", "conversation_sessions", ["user_id"], unique=False, if_not_exists=True
+    )
 
     op.create_table(
         "message_turns",
@@ -179,10 +196,11 @@ def upgrade() -> None:
         sa.ForeignKeyConstraint(["session_id"], ["conversation_sessions.id"], ondelete="CASCADE"),
         sa.ForeignKeyConstraint(["user_id"], ["users.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
+        if_not_exists=True,
     )
-    op.create_index("ix_message_turns_session_id", "message_turns", ["session_id"], unique=False)
-    op.create_index("ix_message_turns_user_id", "message_turns", ["user_id"], unique=False)
-    op.create_index("ix_message_turns_created_at", "message_turns", ["created_at"], unique=False)
+    op.create_index("ix_message_turns_session_id", "message_turns", ["session_id"], unique=False, if_not_exists=True)
+    op.create_index("ix_message_turns_user_id", "message_turns", ["user_id"], unique=False, if_not_exists=True)
+    op.create_index("ix_message_turns_created_at", "message_turns", ["created_at"], unique=False, if_not_exists=True)
 
     op.create_table(
         "grammar_corrections",
@@ -194,8 +212,11 @@ def upgrade() -> None:
         sa.Column("category", sa.String(length=64), nullable=False),
         sa.ForeignKeyConstraint(["turn_id"], ["message_turns.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
+        if_not_exists=True,
     )
-    op.create_index("ix_grammar_corrections_turn_id", "grammar_corrections", ["turn_id"], unique=False)
+    op.create_index(
+        "ix_grammar_corrections_turn_id", "grammar_corrections", ["turn_id"], unique=False, if_not_exists=True
+    )
 
     op.create_table(
         "pronunciation_scores",
@@ -210,11 +231,20 @@ def upgrade() -> None:
         sa.ForeignKeyConstraint(["turn_id"], ["message_turns.id"], ondelete="CASCADE"),
         sa.ForeignKeyConstraint(["user_id"], ["users.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
+        if_not_exists=True,
     )
-    op.create_index("ix_pronunciation_scores_turn_id", "pronunciation_scores", ["turn_id"], unique=False)
-    op.create_index("ix_pronunciation_scores_user_id", "pronunciation_scores", ["user_id"], unique=False)
-    op.create_index("ix_pronunciation_scores_language", "pronunciation_scores", ["language"], unique=False)
-    op.create_index("ix_pronunciation_scores_created_at", "pronunciation_scores", ["created_at"], unique=False)
+    op.create_index(
+        "ix_pronunciation_scores_turn_id", "pronunciation_scores", ["turn_id"], unique=False, if_not_exists=True
+    )
+    op.create_index(
+        "ix_pronunciation_scores_user_id", "pronunciation_scores", ["user_id"], unique=False, if_not_exists=True
+    )
+    op.create_index(
+        "ix_pronunciation_scores_language", "pronunciation_scores", ["language"], unique=False, if_not_exists=True
+    )
+    op.create_index(
+        "ix_pronunciation_scores_created_at", "pronunciation_scores", ["created_at"], unique=False, if_not_exists=True
+    )
 
 
 def downgrade() -> None:
