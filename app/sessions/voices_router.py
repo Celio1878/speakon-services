@@ -49,7 +49,16 @@ async def preview_voice(
         voice=resolved_voice,
         speed=payload.speed,
     )
-    return Response(content=chunk.wav_bytes, media_type="audio/wav", headers={"X-SpeakOn-Voice": chunk.voice})
+    return Response(
+        content=chunk.wav_bytes,
+        media_type="audio/wav",
+        headers={
+            "X-SpeakOn-Voice": chunk.voice,
+            "X-SpeakOn-Provider": chunk.provider,
+            "X-SpeakOn-Fallback": "true" if chunk.fallback else "false",
+            "X-SpeakOn-Cache": "hit" if chunk.cache_hit else "miss",
+        },
+    )
 
 
 @router.post("/api/sessions/{session_id}/assist", response_model=AssistResponse)

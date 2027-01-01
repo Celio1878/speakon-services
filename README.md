@@ -14,15 +14,16 @@
 cp .env.example .env
 # Generate a local secret key in .env (SPEAKON_SECRET_KEY)
 
-# 1. Install base + dev toolchain and run environment diagnostics
-uv sync --extra dev
-uv run speakon doctor
+# 1. Install AI + dev toolchain and run environment diagnostics
+# (Always pass --no-sync to uv run so [ai] is not stripped from .venv)
+uv sync --extra ai --extra dev
+uv run --no-sync speakon doctor
 
 # 2. (Optional) Start Mailpit + API container with GPU passthrough
 docker compose up -d mailpit
 
 # 3. Run API locally (loopback 127.0.0.1:8000)
-uv run speakon serve
+uv run --no-sync speakon serve
 ```
 
 ## Key Endpoints

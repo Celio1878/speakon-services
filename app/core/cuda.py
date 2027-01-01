@@ -16,7 +16,10 @@ def _discover_nvidia_lib_dirs() -> list[Path]:
     """Return site-packages `nvidia/*/lib` directories installed alongside torch cu128."""
     dirs: list[Path] = []
     for pkg_name in ("nvidia.cublas", "nvidia.cudnn", "nvidia.cuda_runtime"):
-        spec = importlib.util.find_spec(pkg_name)
+        try:
+            spec = importlib.util.find_spec(pkg_name)
+        except ModuleNotFoundError:
+            continue
         if spec is None or not spec.submodule_search_locations:
             continue
         for location in spec.submodule_search_locations:

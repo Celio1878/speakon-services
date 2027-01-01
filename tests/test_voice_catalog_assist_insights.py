@@ -7,9 +7,18 @@ from pathlib import Path
 import numpy as np
 from fastapi.testclient import TestClient
 
+from app.core import cuda
 from app.tts.audio_dsp import normalize_and_trim_pcm, resample_pcm_bandlimited
 from app.tts.voice_catalog import kokoro_lang_code_for_voice, list_voices, resolve_voice
 from tests.conftest import build_test_app, login_via_otp
+
+
+def test_cuda_discover_handles_missing_nvidia_namespace(monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    def _raise_missing(name: str) -> None:
+        raise ModuleNotFoundError(name)
+
+    monkeypatch.setattr(cuda.importlib.util, "find_spec", _raise_missing)
+    assert cuda._discover_nvidia_lib_dirs() == []
 
 
 def test_voice_catalog_and_dsp_helpers() -> None:
@@ -41,6 +50,10 @@ def test_voices_preview_settings_assist_and_insights(tmp_path: Path) -> None:
         preview_res = client.post("/api/voices/preview", json={"language": "en", "voice": "bf_emma"})
         assert preview_res.status_code == 200
         assert preview_res.headers["content-type"].startswith("audio/wav")
+        assert preview_res.headers.get("x-speakon-voice") == "bf_emma"
+        assert preview_res.headers.get("x-speakon-provider")
+        assert preview_res.headers.get("x-speakon-fallback") in {"true", "false"}
+        assert preview_res.headers.get("x-speakon-cache") in {"hit", "miss"}
         assert preview_res.content[:4] == b"RIFF"
 
         patch_res = client.patch(

@@ -16,6 +16,8 @@ class AudioChunk(BaseModel):
     voice: str
     provider: str
     text: str
+    fallback: bool = False
+    cache_hit: bool = False
 
 
 class TTSProvider(Protocol):

@@ -5,6 +5,8 @@ from __future__ import annotations
 from collections.abc import AsyncIterator
 from typing import Protocol
 
+import structlog
+
 from app.core.config import Settings, get_settings
 from app.tts.base import AudioChunk
 from app.tts.cache import TTSDiskCache
@@ -12,6 +14,8 @@ from app.tts.chunker import split_sentences
 from app.tts.kokoro_provider import KokoroTTSProvider
 from app.tts.piper_provider import PiperTTSProvider
 from app.tts.voice_catalog import resolve_voice
+
+_logger = structlog.get_logger(__name__)
 
 
 class SingleShotTTS(Protocol):
@@ -56,32 +60,50 @@ class MultilingualTTSRouter:
         """Synthesize a single chunk using disk cache, Kokoro primary, and Piper fallback."""
         lang = language.lower()
         cache_voice = self._effective_voice(lang, voice)
-        cached = self._cache.get(text=text, language=lang, voice=cache_voice, speed=speed)
+        primary_provider = "piper" if (lang == "de" or not KokoroTTSProvider.supports_language(lang)) else "kokoro"
+        cached = self._cache.get(
+            text=text,
+            language=lang,
+            voice=cache_voice,
+            speed=speed,
+            provider=primary_provider,
+        )
         if cached is not None:
             return AudioChunk(
                 wav_bytes=cached,
                 sample_rate=24000,
                 voice=cache_voice,
-                provider="cache",
+                provider=primary_provider,
                 text=text,
+                fallback=False,
+                cache_hit=True,
             )
 
         chunk: AudioChunk
-        if lang == "de" or not KokoroTTSProvider.supports_language(lang):
+        if primary_provider == "piper":
             chunk = await self._piper.synthesize(text, language=lang, voice=cache_voice, speed=speed)
         else:
             try:
                 chunk = await self._kokoro.synthesize(text, language=lang, voice=cache_voice, speed=speed)
-            except Exception:  # noqa: BLE001
-                chunk = await self._piper.synthesize(text, language=lang, voice=None, speed=speed)
+            except Exception as exc:  # noqa: BLE001
+                _logger.warning(
+                    "tts_kokoro_fallback_to_piper",
+                    language=lang,
+                    voice=cache_voice,
+                    error=str(exc),
+                )
+                fallback_chunk = await self._piper.synthesize(text, language=lang, voice=None, speed=speed)
+                chunk = fallback_chunk.model_copy(update={"fallback": True})
 
-        self._cache.put(
-            text=text,
-            language=lang,
-            voice=cache_voice,
-            speed=speed,
-            wav_bytes=chunk.wav_bytes,
-        )
+        if not chunk.fallback:
+            self._cache.put(
+                text=text,
+                language=lang,
+                voice=cache_voice,
+                speed=speed,
+                provider=chunk.provider,
+                wav_bytes=chunk.wav_bytes,
+            )
         return chunk
 
     async def synthesize_stream(

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import shutil
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -189,6 +190,12 @@ def create_app(
         allow_private_network=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "X-SpeakOn-Device"],
+        expose_headers=[
+            "X-SpeakOn-Voice",
+            "X-SpeakOn-Provider",
+            "X-SpeakOn-Fallback",
+            "X-SpeakOn-Cache",
+        ],
     )
     application.add_middleware(PrivateNetworkAccessMiddleware, allowed_origins=cfg.cors_origins)
     application.add_middleware(RequestIDMiddleware)
@@ -217,13 +224,25 @@ def create_app(
         disk_free_gb = round(disk_usage.free / (1024**3), 2)
 
         piper_ready = (cfg.data_dir / "bin" / "piper" / "piper").is_file()
+        kokoro_ready = importlib.util.find_spec("kokoro") is not None and importlib.util.find_spec("torch") is not None
+        pyav_ready = importlib.util.find_spec("av") is not None
+        faster_whisper_ready = importlib.util.find_spec("faster_whisper") is not None
         payload = ReadyResponse(
             status="ready" if (db_ok and ollama_status["available"]) else ("degraded" if db_ok else "error"),
             sqlite={"ok": db_ok, "detail": db_detail},
             ollama=ollama_status,
             gpu=gpu_info,
-            stt={"provider": type(request.app.state.stt_provider).__name__},
-            tts={"provider": type(request.app.state.tts_provider).__name__, "piper_binary_ready": piper_ready},
+            stt={
+                "provider": type(request.app.state.stt_provider).__name__,
+                "faster_whisper_ready": faster_whisper_ready,
+            },
+            tts={
+                "provider": type(request.app.state.tts_provider).__name__,
+                "piper_binary_ready": piper_ready,
+                "kokoro_ready": kokoro_ready,
+                "pyav_ready": pyav_ready,
+                "ai_extra_installed": kokoro_ready and pyav_ready,
+            },
             disk_free_gb=disk_free_gb,
         )
         status_code = 200 if db_ok else 503

@@ -17,6 +17,17 @@ def test_health_ok(tmp_path: Path) -> None:
     assert body["service"] == "speakon-services"
 
 
+def test_health_ready_exposes_tts_capability_flags(tmp_path: Path) -> None:
+    client = TestClient(create_app(Settings(data_dir=tmp_path)))
+    resp = client.get("/health/ready")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert "kokoro_ready" in body["tts"]
+    assert "pyav_ready" in body["tts"]
+    assert "ai_extra_installed" in body["tts"]
+    assert "faster_whisper_ready" in body["stt"]
+
+
 def test_cors_and_pna_headers_for_allowed_origin(tmp_path: Path) -> None:
     client = TestClient(create_app(Settings(data_dir=tmp_path)))
     resp = client.options(

@@ -19,26 +19,46 @@ def test_sentence_chunker_handles_cjk_and_latin() -> None:
     assert zh_chunks == ["你好！今天天气真好。", "你想喝点什么？"]
 
 
-async def test_tts_router_uses_cache_and_falls_back_to_piper(tmp_path: Path) -> None:
+async def test_tts_router_caches_kokoro_and_never_poisons_on_piper_fallback(tmp_path: Path) -> None:
     settings = Settings(data_dir=tmp_path)
     kokoro = FakeTTSProvider("kokoro", fail=True)
     piper = FakeTTSProvider("piper", fail=False)
+    cache = TTSDiskCache(tmp_path / "cache")
     router = MultilingualTTSRouter(
         settings=settings,
         kokoro=kokoro,
         piper=piper,
-        cache=TTSDiskCache(tmp_path / "cache"),
+        cache=cache,
     )
 
     first = await router.synthesize("Hello there!", language="en")
     assert first.provider == "piper"
+    assert first.fallback is True
+    assert first.cache_hit is False
     assert len(piper.calls) == 1
 
-    # Second call with identical inputs hits disk cache instead of invoking providers.
-    second = await router.synthesize("Hello there!", language="en")
-    assert second.provider == "cache"
-    assert second.wav_bytes == first.wav_bytes
-    assert len(piper.calls) == 1
+    # Fallback audio must NOT poison the Kokoro cache key: once Kokoro recovers, it runs fresh.
+    kokoro.fail = False
+    recovered = await router.synthesize("Hello there!", language="en")
+    assert recovered.provider == "kokoro"
+    assert recovered.fallback is False
+    assert recovered.cache_hit is False
+    assert len(kokoro.calls) == 1
+
+    # Subsequent Kokoro request hits the v2 provider-namespaced cache.
+    cached = await router.synthesize("Hello there!", language="en")
+    assert cached.provider == "kokoro"
+    assert cached.fallback is False
+    assert cached.cache_hit is True
+    assert cached.wav_bytes == recovered.wav_bytes
+    assert len(kokoro.calls) == 1
+
+
+def test_tts_cache_isolates_keys_by_provider(tmp_path: Path) -> None:
+    cache = TTSDiskCache(tmp_path / "cache")
+    k_key = cache.key_for(text="Hello", language="en", voice="af_heart", speed=1.0, provider="kokoro")
+    p_key = cache.key_for(text="Hello", language="en", voice="af_heart", speed=1.0, provider="piper")
+    assert k_key != p_key
 
 
 async def test_tts_router_routes_german_directly_to_piper(tmp_path: Path) -> None:

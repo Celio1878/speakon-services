@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 from pathlib import Path
 from typing import Literal
 
@@ -44,6 +45,16 @@ def serve(
     bind_host = "0.0.0.0" if lan else settings.host
     if lan:
         typer.echo("LAN mode enabled (0.0.0.0): non-loopback requests require paired-device auth.")
+
+    missing_ai = [pkg for pkg in ("kokoro", "torch", "av") if importlib.util.find_spec(pkg) is None]
+    if missing_ai:
+        typer.secho(
+            f"WARNING: Missing AI extra packages ({', '.join(missing_ai)}). "
+            "Multi-voice Kokoro TTS is inactive and will fall back to single-voice Piper CPU. "
+            "Run: uv sync --extra ai --extra dev && uv run --no-sync speakon serve",
+            fg=typer.colors.YELLOW,
+            err=True,
+        )
 
     with hold_server_lock(settings.data_dir):
         uvicorn.run("app.main:app", host=bind_host, port=listen_port, reload=reload)
