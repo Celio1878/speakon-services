@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
 from sqlmodel import Session, select
 
+from app.analytics.coaching_insights import CoachingInsightsResponse, compute_coaching_insights
 from app.auth.deps import get_current_user, get_db
 from app.db.models import MessageTurn, PronunciationScore, User, UserSettings
 
@@ -183,3 +184,14 @@ async def get_pronunciation_analytics(
         top_flagged_words=[w for w, _ in word_counts.most_common(10)],
         recent=recent,
     )
+
+
+@router.get("/api/analytics/insights", response_model=CoachingInsightsResponse)
+async def get_coaching_insights(
+    language: str | None = Query(default=None),
+    days: int = Query(default=30, ge=1, le=365),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> CoachingInsightsResponse:
+    """Return composite quality score, grammar weaknesses, flagged words, and coaching recommendations."""
+    return compute_coaching_insights(db, user_id=user.id, language=language, days=days)

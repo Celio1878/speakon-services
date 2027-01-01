@@ -60,10 +60,12 @@ def test_roleplay_seeds_and_text_voice_turns_with_isolation_and_range(tmp_path: 
     assert client.get(f"/api/sessions/{session_id}", headers=headers_b).status_code == 404
     assert client.get(audio_url, headers=headers_b).status_code == 404
 
-    # Detail endpoint replays persisted turns cleanly.
+    # Detail endpoint replays persisted turns cleanly (Turn 0 roleplay auto-greeting + Turn 1 user turn).
     detail = client.get(f"/api/sessions/{session_id}", headers=headers_a)
     assert detail.status_code == 200
-    assert len(detail.json()["turns"]) == 1
+    assert len(detail.json()["turns"]) == 2
+    assert detail.json()["turns"][0]["user_text"] == ""
+    assert detail.json()["turns"][1]["user_text"] == "Hello world"
 
 
 def test_oversize_audio_returns_413_and_turn_rate_limit_returns_429(tmp_path: Path) -> None:

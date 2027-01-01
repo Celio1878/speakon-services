@@ -39,6 +39,123 @@
         "title": "AppleAuthRequest",
         "type": "object"
       },
+      "AssistHint": {
+        "description": "Single contextual reply suggestion for the learner.",
+        "properties": {
+          "pinyin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pinyin"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "translation": {
+            "default": "",
+            "title": "Translation",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "AssistHint",
+        "type": "object"
+      },
+      "AssistRequest": {
+        "description": "Request payload for on-demand coaching assist.",
+        "properties": {
+          "mode": {
+            "enum": [
+              "hint",
+              "simplify"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "title": "AssistRequest",
+        "type": "object"
+      },
+      "AssistResponse": {
+        "description": "Result of hint generation or last-reply simplification.",
+        "properties": {
+          "hints": {
+            "items": {
+              "$ref": "#/components/schemas/AssistHint"
+            },
+            "title": "Hints",
+            "type": "array"
+          },
+          "mode": {
+            "enum": [
+              "hint",
+              "simplify"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "pinyin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pinyin"
+          },
+          "simplified_reply": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Simplified Reply"
+          },
+          "translation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "title": "AssistResponse",
+        "type": "object"
+      },
       "AuthProvidersResponse": {
         "description": "Currently active passwordless login methods.",
         "properties": {
@@ -98,9 +215,164 @@
               }
             ],
             "title": "Text"
+          },
+          "tts_speed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tts Speed"
+          },
+          "voice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice"
           }
         },
         "title": "Body_submit_turn_api_sessions__session_id__turn_post",
+        "type": "object"
+      },
+      "CoachingInsightsResponse": {
+        "properties": {
+          "avg_latency_ms": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Avg Latency Ms",
+            "type": "object"
+          },
+          "avg_words_per_turn": {
+            "title": "Avg Words Per Turn",
+            "type": "number"
+          },
+          "error_free_turn_rate": {
+            "title": "Error Free Turn Rate",
+            "type": "number"
+          },
+          "flagged_words": {
+            "items": {
+              "$ref": "#/components/schemas/FlaggedWordInsight"
+            },
+            "title": "Flagged Words",
+            "type": "array"
+          },
+          "grammar_weaknesses": {
+            "items": {
+              "$ref": "#/components/schemas/GrammarCategoryInsight"
+            },
+            "title": "Grammar Weaknesses",
+            "type": "array"
+          },
+          "languages": {
+            "items": {
+              "$ref": "#/components/schemas/LanguageProgressItem"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "quality_delta": {
+            "title": "Quality Delta",
+            "type": "number"
+          },
+          "quality_score": {
+            "title": "Quality Score",
+            "type": "number"
+          },
+          "recommendations": {
+            "items": {
+              "$ref": "#/components/schemas/CoachingRecommendation"
+            },
+            "title": "Recommendations",
+            "type": "array"
+          },
+          "total_sessions": {
+            "title": "Total Sessions",
+            "type": "integer"
+          },
+          "total_turns": {
+            "title": "Total Turns",
+            "type": "integer"
+          },
+          "voice_turn_ratio": {
+            "title": "Voice Turn Ratio",
+            "type": "number"
+          }
+        },
+        "required": [
+          "quality_score",
+          "quality_delta",
+          "total_sessions",
+          "total_turns",
+          "voice_turn_ratio",
+          "avg_words_per_turn",
+          "error_free_turn_rate"
+        ],
+        "title": "CoachingInsightsResponse",
+        "type": "object"
+      },
+      "CoachingRecommendation": {
+        "properties": {
+          "focus_value": {
+            "title": "Focus Value",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "grammar",
+              "pronunciation",
+              "fluency",
+              "streak"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "practice_sentence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Practice Sentence"
+          },
+          "practice_topic": {
+            "title": "Practice Topic",
+            "type": "string"
+          },
+          "priority": {
+            "title": "Priority",
+            "type": "integer"
+          },
+          "target_language": {
+            "title": "Target Language",
+            "type": "string"
+          },
+          "title_key": {
+            "title": "Title Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "priority",
+          "title_key",
+          "target_language",
+          "focus_value",
+          "practice_topic"
+        ],
+        "title": "CoachingRecommendation",
         "type": "object"
       },
       "ComposeRequest": {
@@ -174,6 +446,11 @@
       "CreateSessionRequest": {
         "description": "Create a new conversation session.",
         "properties": {
+          "auto_greet": {
+            "default": true,
+            "title": "Auto Greet",
+            "type": "boolean"
+          },
           "cefr_level": {
             "default": "A2",
             "pattern": "^(A1|A2|B1|B2|C1|C2)$",
@@ -231,6 +508,17 @@
             "maxLength": 120,
             "title": "Topic",
             "type": "string"
+          },
+          "voice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice"
           }
         },
         "title": "CreateSessionRequest",
@@ -424,6 +712,34 @@
         "title": "FSRSReviewLogRequest",
         "type": "object"
       },
+      "FlaggedWordInsight": {
+        "properties": {
+          "avg_confidence": {
+            "title": "Avg Confidence",
+            "type": "number"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "word": {
+            "title": "Word",
+            "type": "string"
+          }
+        },
+        "required": [
+          "word",
+          "count",
+          "avg_confidence",
+          "language"
+        ],
+        "title": "FlaggedWordInsight",
+        "type": "object"
+      },
       "GoogleAuthRequest": {
         "description": "Verify Sign in with Google OAuth ID token.",
         "properties": {
@@ -437,6 +753,39 @@
           "id_token"
         ],
         "title": "GoogleAuthRequest",
+        "type": "object"
+      },
+      "GrammarCategoryInsight": {
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "latest_corrected": {
+            "title": "Latest Corrected",
+            "type": "string"
+          },
+          "latest_explanation": {
+            "title": "Latest Explanation",
+            "type": "string"
+          },
+          "latest_original": {
+            "title": "Latest Original",
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "count",
+          "latest_original",
+          "latest_corrected",
+          "latest_explanation"
+        ],
+        "title": "GrammarCategoryInsight",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -474,6 +823,49 @@
           "version"
         ],
         "title": "HealthResponse",
+        "type": "object"
+      },
+      "LanguageProgressItem": {
+        "properties": {
+          "avg_pronunciation": {
+            "title": "Avg Pronunciation",
+            "type": "number"
+          },
+          "avg_words_per_turn": {
+            "title": "Avg Words Per Turn",
+            "type": "number"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "latest_cefr": {
+            "title": "Latest Cefr",
+            "type": "string"
+          },
+          "sessions": {
+            "title": "Sessions",
+            "type": "integer"
+          },
+          "speaking_seconds": {
+            "title": "Speaking Seconds",
+            "type": "number"
+          },
+          "turns": {
+            "title": "Turns",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "language",
+          "sessions",
+          "turns",
+          "speaking_seconds",
+          "avg_pronunciation",
+          "avg_words_per_turn",
+          "latest_cefr"
+        ],
+        "title": "LanguageProgressItem",
         "type": "object"
       },
       "LinguisticsAnalyzeRequest": {
@@ -833,6 +1225,27 @@
           "recent"
         ],
         "title": "PronunciationAnalyticsResponse",
+        "type": "object"
+      },
+      "PronunciationFeedback": {
+        "description": "Optional pronunciation guidance synthesized by the tutor.",
+        "properties": {
+          "focus_words": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Focus Words",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "summary"
+        ],
+        "title": "PronunciationFeedback",
         "type": "object"
       },
       "PronunciationPoint": {
@@ -1627,9 +2040,26 @@
               }
             ]
           },
+          "pronunciation_feedback": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PronunciationFeedback"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "session_id": {
             "title": "Session Id",
             "type": "string"
+          },
+          "suggested_followups": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Suggested Followups",
+            "type": "array"
           },
           "translation": {
             "title": "Translation",
@@ -1725,6 +2155,15 @@
             "title": "Script",
             "type": "string"
           },
+          "stt_model_size": {
+            "default": "small",
+            "enum": [
+              "small",
+              "medium"
+            ],
+            "title": "Stt Model Size",
+            "type": "string"
+          },
           "target_lang": {
             "title": "Target Lang",
             "type": "string"
@@ -1736,6 +2175,23 @@
           "tts_speed": {
             "title": "Tts Speed",
             "type": "number"
+          },
+          "vad_patience": {
+            "default": "natural",
+            "enum": [
+              "quick",
+              "natural",
+              "patient"
+            ],
+            "title": "Vad Patience",
+            "type": "string"
+          },
+          "voice_preferences": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Voice Preferences",
+            "type": "object"
           }
         },
         "required": [
@@ -1779,7 +2235,7 @@
           "pinyin_mode": {
             "anyOf": [
               {
-                "pattern": "^(full|hover|hanzi_only)$",
+                "pattern": "^(full|hover|hanzi|hanzi_only|pinyin)$",
                 "type": "string"
               },
               {
@@ -1799,6 +2255,21 @@
               }
             ],
             "title": "Script"
+          },
+          "stt_model_size": {
+            "anyOf": [
+              {
+                "enum": [
+                  "small",
+                  "medium"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stt Model Size"
           },
           "target_lang": {
             "anyOf": [
@@ -1836,6 +2307,36 @@
               }
             ],
             "title": "Tts Speed"
+          },
+          "vad_patience": {
+            "anyOf": [
+              {
+                "enum": [
+                  "quick",
+                  "natural",
+                  "patient"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vad Patience"
+          },
+          "voice_preferences": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice Preferences"
           }
         },
         "title": "UserSettingsUpdate",
@@ -1879,6 +2380,95 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "VoiceOption": {
+        "description": "Selectable TTS voice metadata.",
+        "properties": {
+          "accent": {
+            "title": "Accent",
+            "type": "string"
+          },
+          "default": {
+            "default": false,
+            "title": "Default",
+            "type": "boolean"
+          },
+          "gender": {
+            "title": "Gender",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "language",
+          "accent",
+          "gender",
+          "provider"
+        ],
+        "title": "VoiceOption",
+        "type": "object"
+      },
+      "VoicePreviewRequest": {
+        "description": "Request to synthesize and cache a short voice preview clip.",
+        "properties": {
+          "language": {
+            "pattern": "^(en|es|zh|pt|de|it|fr)$",
+            "title": "Language",
+            "type": "string"
+          },
+          "speed": {
+            "default": 1.0,
+            "maximum": 2.0,
+            "minimum": 0.5,
+            "title": "Speed",
+            "type": "number"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "maxLength": 240,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "voice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice"
+          }
+        },
+        "required": [
+          "language"
+        ],
+        "title": "VoicePreviewRequest",
         "type": "object"
       },
       "WritingAttemptRequest": {
@@ -1962,6 +2552,73 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/analytics/insights": {
+      "get": {
+        "description": "Return composite quality score, grammar weaknesses, flagged words, and coaching recommendations.",
+        "operationId": "get_coaching_insights_api_analytics_insights_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Language"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoachingInsightsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Coaching Insights",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
     "/api/analytics/pronunciation": {
       "get": {
         "description": "Return pronunciation confidence score trend and most frequently flagged words.",
@@ -4005,7 +4662,7 @@
         ]
       },
       "post": {
-        "description": "Create a new tutoring conversation session.",
+        "description": "Create a new tutoring conversation session (auto-greeting for roleplay presets).",
         "operationId": "create_session_api_sessions_post",
         "requestBody": {
           "content": {
@@ -4137,6 +4794,64 @@
         ]
       }
     },
+    "/api/sessions/{session_id}/assist": {
+      "post": {
+        "description": "Generate contextual reply hints or simplify the latest tutor turn without persisting.",
+        "operationId": "session_assist_api_sessions__session_id__assist_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssistRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Session Assist",
+        "tags": [
+          "voices"
+        ]
+      }
+    },
     "/api/sessions/{session_id}/turn": {
       "post": {
         "description": "Execute one STT -> LLM -> TTS -> SQLite turn via multipart audio or text.",
@@ -4191,6 +4906,100 @@
         "summary": "Submit Turn",
         "tags": [
           "sessions"
+        ]
+      }
+    },
+    "/api/voices": {
+      "get": {
+        "description": "List curated zero-extra-VRAM TTS voice options.",
+        "operationId": "get_voices_api_voices_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Language"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VoiceOption"
+                  },
+                  "title": "Response Get Voices Api Voices Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Voices",
+        "tags": [
+          "voices"
+        ]
+      }
+    },
+    "/api/voices/preview": {
+      "post": {
+        "description": "Synthesize a short cached WAV preview for the selected voice.",
+        "operationId": "preview_voice_api_voices_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoicePreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Voice",
+        "tags": [
+          "voices"
         ]
       }
     },

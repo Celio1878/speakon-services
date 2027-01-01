@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import time
 from collections import deque
 from contextlib import suppress
 from datetime import datetime
@@ -40,14 +41,16 @@ from app.db.models import (
     User,
     UserSettings,
 )
-from app.llm.base import TutorReply
+from app.llm.base import PronunciationFeedback, TutorReply
 from app.pipeline.audio_store import LocalAudioStore, parse_byte_range
-from app.pipeline.orchestrator import TurnResult, VoiceTurnOrchestrator
+from app.pipeline.orchestrator import TurnResult, VoiceTurnOrchestrator, create_roleplay_opening_turn
 from app.pipeline.pronunciation import PronunciationResult
-from app.stt.base import Transcript
+from app.pipeline.speech_guards import is_likely_self_echo
+from app.stt.base import STTModelSize, Transcript
 from app.tts.audio_utils import pcm_float_to_wav_bytes
 from app.tts.base import AudioChunk
 from app.vad.base import VADProvider
+from app.vad.patience import get_post_tts_cooldown_ms, normalize_patience_preset
 
 router = APIRouter(tags=["sessions"])
 
@@ -76,6 +79,8 @@ class CreateSessionRequest(BaseModel):
     roleplay_preset_id: str | None = None
     model_name: str | None = None
     title: str | None = Field(default=None, max_length=200)
+    auto_greet: bool = True
+    voice: str | None = None
 
 
 class SessionSummaryResponse(BaseModel):
@@ -118,6 +123,8 @@ class TurnResponse(BaseModel):
     assistant_audio_urls: list[str]
     corrections: list[CorrectionResponse]
     pronunciation: PronunciationResult | None
+    pronunciation_feedback: PronunciationFeedback | None = None
+    suggested_followups: list[str] = Field(default_factory=list)
     latency_ms: dict[str, float]
     duration_sec: float
     created_at: datetime
@@ -151,6 +158,11 @@ def _build_turn_response(db: Session, turn: MessageTurn, result: TurnResult | No
         audio_ids = json.loads(turn.assistant_audio_ids_json)
         latency = json.loads(turn.latency_json)
 
+    raw_pf = getattr(turn, "pronunciation_feedback_json", None)
+    pron_fb = PronunciationFeedback.model_validate_json(raw_pf) if raw_pf else None
+    raw_fu = getattr(turn, "suggested_followups_json", "[]")
+    followups = [str(item) for item in json.loads(raw_fu or "[]") if isinstance(item, str)]
+
     return TurnResponse(
         id=turn.id,
         session_id=turn.session_id,
@@ -173,6 +185,8 @@ def _build_turn_response(db: Session, turn: MessageTurn, result: TurnResult | No
             for c in corrections
         ],
         pronunciation=pron,
+        pronunciation_feedback=pron_fb,
+        suggested_followups=followups,
         latency_ms=latency,
         duration_sec=turn.duration_sec,
         created_at=turn.created_at,
@@ -222,14 +236,17 @@ async def list_sessions(
 @router.post("/api/sessions", response_model=SessionSummaryResponse, status_code=status.HTTP_201_CREATED)
 async def create_session(
     payload: CreateSessionRequest,
+    request: Request,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
 ) -> SessionSummaryResponse:
-    """Create a new tutoring conversation session."""
+    """Create a new tutoring conversation session (auto-greeting for roleplay presets)."""
     title = payload.title
     topic = payload.topic
     cefr = payload.cefr_level
     lang = payload.target_language.lower()
+    preset: RoleplayPreset | None = None
 
     if payload.roleplay_preset_id:
         preset = db.get(RoleplayPreset, payload.roleplay_preset_id)
@@ -253,6 +270,22 @@ async def create_session(
     db.add(conv)
     db.commit()
     db.refresh(conv)
+
+    if preset is not None and payload.auto_greet:
+        user_settings = db.get(UserSettings, user.id)
+        prefs = json.loads(user_settings.voice_preferences_json or "{}") if user_settings else {}
+        chosen_voice = payload.voice or (prefs.get(lang) if isinstance(prefs, dict) else None)
+        speed = user_settings.tts_speed if user_settings is not None else 1.0
+        await create_roleplay_opening_turn(
+            db,
+            conv=conv,
+            preset=preset,
+            tts=request.app.state.tts_provider,
+            audio_store=LocalAudioStore(settings.data_dir),
+            voice=chosen_voice,
+            tts_speed=speed,
+        )
+        db.refresh(conv)
     return SessionSummaryResponse(**conv.model_dump(exclude={"user_id"}))
 
 
@@ -292,6 +325,8 @@ async def submit_turn(
     audio: UploadFile | None = File(default=None),
     text: str | None = Form(default=None),
     model: str | None = Form(default=None),
+    voice: str | None = Form(default=None),
+    tts_speed: float | None = Form(default=None),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
@@ -320,7 +355,12 @@ async def submit_turn(
         audio_bytes = b"".join(raw_chunks)
 
     user_settings = db.get(UserSettings, user.id)
-    tts_speed = user_settings.tts_speed if user_settings is not None else 1.0
+    prefs = json.loads(user_settings.voice_preferences_json or "{}") if user_settings else {}
+    resolved_voice = voice or (prefs.get(conv.target_language) if isinstance(prefs, dict) else None)
+    resolved_speed = tts_speed if tts_speed is not None else (user_settings.tts_speed if user_settings else 1.0)
+    stt_size: STTModelSize = (
+        "medium" if (user_settings and user_settings.stt_model_size == "medium") else "small"
+    )
     orchestrator: VoiceTurnOrchestrator = request.app.state.orchestrator
 
     result = await orchestrator.execute_turn(
@@ -329,7 +369,9 @@ async def submit_turn(
         audio_bytes=audio_bytes,
         text_input=text,
         model_override=model,
-        tts_speed=tts_speed,
+        voice=resolved_voice,
+        stt_model_size=stt_size,
+        tts_speed=max(0.5, min(2.0, float(resolved_speed))),
     )
     return _build_turn_response(db, result.turn, result=result)
 
@@ -412,18 +454,39 @@ async def voice_websocket(websocket: WebSocket, session_id: str) -> None:
             await websocket.close(code=4404)
             return
         user_settings = db.get(UserSettings, user.id)
-        tts_speed = user_settings.tts_speed if user_settings is not None else 1.0
+        prefs = json.loads(user_settings.voice_preferences_json or "{}") if user_settings else {}
+        tts_speed = float(auth_msg.get("tts_speed", user_settings.tts_speed if user_settings else 1.0))
         hands_free = bool(auth_msg.get("hands_free", user_settings.hands_free if user_settings else False))
+        vad_patience = normalize_patience_preset(
+            auth_msg.get("vad_patience") or (user_settings.vad_patience if user_settings else "natural")
+        )
+        selected_voice: str | None = auth_msg.get("voice") or (
+            prefs.get(conv.target_language) if isinstance(prefs, dict) else None
+        )
+        stt_size: STTModelSize = (
+            "medium"
+            if (auth_msg.get("stt_model_size") or (user_settings.stt_model_size if user_settings else "small"))
+            == "medium"
+            else "small"
+        )
+        headphones_mode = bool(auth_msg.get("headphones_mode", False))
         user_id = user.id
 
-    await websocket.send_json({"type": "ready", "session_id": session_id, "hands_free": hands_free})
+    await websocket.send_json(
+        {"type": "ready", "session_id": session_id, "hands_free": hands_free, "vad_patience": vad_patience}
+    )
 
     pcm_buffer = bytearray()
     vad_residual = bytearray()
     pre_roll: deque[bytes] = deque(maxlen=10)
     speech_active = False
+    playback_active = False
+    last_tts_ended_at = 0.0
+    last_tutor_reply = ""
     vad: VADProvider | None = vad_factory() if hands_free else None
     if vad is not None:
+        if hasattr(vad, "set_patience"):
+            vad.set_patience(vad_patience)
         vad.reset()
 
     active_turn_task: asyncio.Task[None] | None = None
@@ -437,6 +500,7 @@ async def voice_websocket(websocket: WebSocket, session_id: str) -> None:
         active_turn_task = None
 
     async def _run_buffered_turn(pcm_bytes: bytes) -> None:
+        nonlocal last_tutor_reply, last_tts_ended_at
         if not pcm_bytes:
             return
         try:
@@ -444,11 +508,18 @@ async def voice_websocket(websocket: WebSocket, session_id: str) -> None:
             wav_bytes = pcm_float_to_wav_bytes(arr, sample_rate=16000)
 
             async def _on_stt(transcript: Transcript, pron: PronunciationResult) -> None:
+                if not headphones_mode and last_tutor_reply and last_tts_ended_at > 0:
+                    elapsed_ms = (time.monotonic() - last_tts_ended_at) * 1000.0
+                    if is_likely_self_echo(transcript.text, last_tutor_reply, elapsed_ms):
+                        await websocket.send_json({"type": "echo.ignored"})
+                        raise asyncio.CancelledError("echo_ignored")
                 await websocket.send_json(
                     {"type": "stt.final", "text": transcript.text, "pronunciation": pron.model_dump()}
                 )
 
             async def _on_llm(reply: TutorReply) -> None:
+                nonlocal last_tutor_reply
+                last_tutor_reply = reply.reply
                 await websocket.send_json({"type": "llm.reply", "reply": reply.model_dump()})
 
             async def _on_tts(chunk_id: str, chunk: AudioChunk) -> None:
@@ -475,11 +546,14 @@ async def voice_websocket(websocket: WebSocket, session_id: str) -> None:
                     turn_db,
                     conv=conv_row,
                     audio_bytes=wav_bytes,
-                    tts_speed=tts_speed,
+                    voice=selected_voice,
+                    stt_model_size=stt_size,
+                    tts_speed=max(0.5, min(2.0, tts_speed)),
                     on_stt=_on_stt,
                     on_llm=_on_llm,
                     on_tts_chunk=_on_tts,
                 )
+                last_tts_ended_at = time.monotonic()
                 await websocket.send_json(
                     {"type": "turn.done", "turn_id": result.turn.id, "latency_ms": result.latency_ms}
                 )
@@ -504,6 +578,15 @@ async def voice_websocket(websocket: WebSocket, session_id: str) -> None:
                     pcm_buffer.extend(raw_bytes)
                     continue
 
+                if not headphones_mode and (
+                    playback_active
+                    or (
+                        last_tts_ended_at > 0
+                        and (time.monotonic() - last_tts_ended_at) * 1000.0 < get_post_tts_cooldown_ms(vad_patience)
+                    )
+                ):
+                    continue
+
                 vad_residual.extend(raw_bytes)
                 frame_bytes = 512 * 2  # 512 samples * int16
                 while len(vad_residual) >= frame_bytes:
@@ -513,6 +596,7 @@ async def voice_websocket(websocket: WebSocket, session_id: str) -> None:
                     ev = vad.process_frame(frame_f32)
                     if ev is not None and ev.event == "speech_start":
                         speech_active = True
+                        await websocket.send_json({"type": "vad.state", "speaking": True})
                         if active_turn_task is not None and not active_turn_task.done():
                             await _cancel_active()
                             await websocket.send_json({"type": "cancelled"})
@@ -532,6 +616,7 @@ async def voice_websocket(websocket: WebSocket, session_id: str) -> None:
                         pcm_buffer.extend(frame_raw)
                         if ev is not None and ev.event == "speech_end":
                             speech_active = False
+                            await websocket.send_json({"type": "vad.state", "speaking": False})
                             payload_pcm = bytes(pcm_buffer)
                             pcm_buffer.clear()
                             pre_roll.clear()
@@ -548,7 +633,26 @@ async def voice_websocket(websocket: WebSocket, session_id: str) -> None:
                 if not isinstance(ctrl, dict):
                     continue
                 action = ctrl.get("type")
-                if action == "cancel":
+                if action == "playback":
+                    playback_active = bool(ctrl.get("active", False))
+                    if not playback_active:
+                        last_tts_ended_at = time.monotonic()
+                        if vad is not None:
+                            vad.reset()
+                        vad_residual.clear()
+                        pre_roll.clear()
+                elif action == "config":
+                    if "vad_patience" in ctrl:
+                        vad_patience = normalize_patience_preset(str(ctrl["vad_patience"]))
+                        if vad is not None and hasattr(vad, "set_patience"):
+                            vad.set_patience(vad_patience)
+                    if "voice" in ctrl:
+                        selected_voice = str(ctrl["voice"]) if ctrl["voice"] else None
+                    if "tts_speed" in ctrl and isinstance(ctrl["tts_speed"], (int, float)):
+                        tts_speed = float(ctrl["tts_speed"])
+                    if "headphones_mode" in ctrl:
+                        headphones_mode = bool(ctrl["headphones_mode"])
+                elif action == "cancel":
                     speech_active = False
                     pcm_buffer.clear()
                     vad_residual.clear()

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+from typing import Literal
+
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
@@ -102,6 +105,9 @@ class UserSettingsResponse(BaseModel):
     script: str
     tts_speed: float
     hands_free: bool
+    voice_preferences: dict[str, str] = Field(default_factory=dict)
+    vad_patience: Literal["quick", "natural", "patient"] = "natural"
+    stt_model_size: Literal["small", "medium"] = "small"
     timezone: str
 
 
@@ -110,11 +116,33 @@ class UserSettingsUpdate(BaseModel):
 
     native_lang: str | None = Field(default=None, max_length=16)
     target_lang: str | None = Field(default=None, max_length=16)
-    pinyin_mode: str | None = Field(default=None, pattern=r"^(full|hover|hanzi_only)$")
+    pinyin_mode: str | None = Field(default=None, pattern=r"^(full|hover|hanzi|hanzi_only|pinyin)$")
     script: str | None = Field(default=None, pattern=r"^(simplified|traditional)$")
     tts_speed: float | None = Field(default=None, ge=0.5, le=2.0)
     hands_free: bool | None = None
+    voice_preferences: dict[str, str] | None = None
+    vad_patience: Literal["quick", "natural", "patient"] | None = None
+    stt_model_size: Literal["small", "medium"] | None = None
     timezone: str | None = Field(default=None, max_length=64)
+
+
+def _serialize_user_settings(row: UserSettings) -> UserSettingsResponse:
+    raw_prefs = json.loads(row.voice_preferences_json or "{}")
+    prefs = raw_prefs if isinstance(raw_prefs, dict) else {}
+    patience = row.vad_patience if row.vad_patience in ("quick", "natural", "patient") else "natural"
+    stt_size = row.stt_model_size if row.stt_model_size in ("small", "medium") else "small"
+    return UserSettingsResponse(
+        native_lang=row.native_lang,
+        target_lang=row.target_lang,
+        pinyin_mode=row.pinyin_mode,
+        script=row.script,
+        tts_speed=row.tts_speed,
+        hands_free=row.hands_free,
+        voice_preferences={str(k): str(v) for k, v in prefs.items()},
+        vad_patience=patience,  # type: ignore[arg-type]
+        stt_model_size=stt_size,  # type: ignore[arg-type]
+        timezone=row.timezone,
+    )
 
 
 class MeResponse(BaseModel):
@@ -269,7 +297,7 @@ async def get_me(user: User = Depends(get_current_user), db: Session = Depends(g
         db.refresh(settings_row)
     return MeResponse(
         user=_to_user_profile(user),
-        settings=UserSettingsResponse(**settings_row.model_dump(exclude={"user_id"})),
+        settings=_serialize_user_settings(settings_row),
     )
 
 
@@ -281,12 +309,19 @@ async def update_my_settings(
 ) -> UserSettingsResponse:
     """Update current user's language, script, TTS speed, or timezone preferences."""
     settings_row = db.get(UserSettings, user.id) or UserSettings(user_id=user.id)
-    for field_name, value in payload.model_dump(exclude_none=True).items():
+    updates = payload.model_dump(exclude_none=True)
+    if "voice_preferences" in updates:
+        existing_prefs = json.loads(settings_row.voice_preferences_json or "{}")
+        if not isinstance(existing_prefs, dict):
+            existing_prefs = {}
+        merged_prefs = {**existing_prefs, **updates.pop("voice_preferences")}
+        settings_row.voice_preferences_json = json.dumps(merged_prefs)
+    for field_name, value in updates.items():
         setattr(settings_row, field_name, value)
     db.add(settings_row)
     db.commit()
     db.refresh(settings_row)
-    return UserSettingsResponse(**settings_row.model_dump(exclude={"user_id"}))
+    return _serialize_user_settings(settings_row)
 
 
 @router.delete("/api/me", status_code=status.HTTP_204_NO_CONTENT)

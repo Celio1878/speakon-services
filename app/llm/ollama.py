@@ -11,6 +11,12 @@ from app.core.config import Settings, get_settings
 from app.core.resilience import CircuitBreaker, run_with_resilience
 from app.llm.base import ChatMessage, ModelInfo, TModel, TutorReply
 from app.llm.pinyin import enrich_mandarin_reply
+from app.pipeline.speech_guards import (
+    is_echoed_tutor_reply,
+    is_repetitive_tutor_reply,
+    pick_varied_safe_fallback,
+    sanitize_assistant_text,
+)
 
 
 class OllamaLLMProvider:
@@ -85,7 +91,7 @@ class OllamaLLMProvider:
         model: str,
         think: bool,
         schema: dict[str, Any],
-        num_predict: int = 180,
+        num_predict: int = 320,
     ) -> str:
         body: dict[str, Any] = {
             "model": model,
@@ -135,8 +141,39 @@ class OllamaLLMProvider:
             repaired_raw = await self._raw_chat(repair_messages, model=selected_model, think=False, schema=schema)
             parsed = _parse_tutor_reply(repaired_raw)
             if parsed is None:
-                fallback_text = raw.strip() or "I heard you, could you say that again?"
+                sanitized_fallback = sanitize_assistant_text(raw)
+                fallback_text = sanitized_fallback or pick_varied_safe_fallback(target_language)
                 parsed = TutorReply(reply=fallback_text, translation="", corrections=[])
+
+        parsed.reply = sanitize_assistant_text(parsed.reply)
+        recent_assistant = [m.content for m in messages if m.role == "assistant"]
+        latest_user = next((m.content for m in reversed(messages) if m.role == "user"), "")
+        if (
+            not parsed.reply
+            or is_echoed_tutor_reply(latest_user, parsed.reply)
+            or is_repetitive_tutor_reply(parsed.reply, recent_assistant)
+        ):
+            retry_msgs = [
+                *messages,
+                ChatMessage(
+                    role="system",
+                    content=(
+                        "Your last draft repeated earlier phrasing or echoed the learner. "
+                        "Respond freshly with a different opening and follow-up question."
+                    ),
+                ),
+            ]
+            retried = _parse_tutor_reply(
+                await self._raw_chat(retry_msgs, model=selected_model, think=False, schema=schema)
+            )
+            if retried is not None:
+                retried.reply = sanitize_assistant_text(retried.reply)
+                if retried.reply and not is_repetitive_tutor_reply(retried.reply, recent_assistant):
+                    parsed = retried
+                else:
+                    parsed.reply = pick_varied_safe_fallback(target_language, recent_assistant)
+            else:
+                parsed.reply = pick_varied_safe_fallback(target_language, recent_assistant)
 
         if target_language.lower() == "zh":
             parsed = enrich_mandarin_reply(parsed)

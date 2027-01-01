@@ -12,6 +12,7 @@ from app.core.cuda import configure_ai_runtime
 from app.core.resilience import CircuitBreaker, run_with_resilience
 from app.tts.audio_utils import pcm_float_to_wav_bytes
 from app.tts.base import AudioChunk
+from app.tts.voice_catalog import kokoro_lang_code_for_voice, resolve_voice
 
 KOKORO_LANG_MAP: dict[str, tuple[str, str]] = {
     "en": ("a", "af_heart"),
@@ -72,8 +73,8 @@ class KokoroTTSProvider:
         lang = language.lower()
         if lang not in KOKORO_LANG_MAP:
             raise ValueError(f"Kokoro does not support language: {language}")
-        lang_code, default_voice = KOKORO_LANG_MAP[lang]
-        chosen_voice = voice or default_voice
+        chosen_voice = resolve_voice(lang, voice)
+        lang_code = kokoro_lang_code_for_voice(lang, chosen_voice)
         pipeline = self._get_pipeline(lang_code)
 
         segments: list[np.ndarray] = []
@@ -86,7 +87,7 @@ class KokoroTTSProvider:
         if not segments:
             raise RuntimeError(f"Kokoro returned empty audio for text: {text[:40]}")
         combined = np.concatenate(segments, axis=0)
-        wav_bytes = pcm_float_to_wav_bytes(combined, sample_rate=24000)
+        wav_bytes = pcm_float_to_wav_bytes(combined, sample_rate=24000, normalize=True)
         return AudioChunk(wav_bytes=wav_bytes, sample_rate=24000, voice=chosen_voice, provider="kokoro", text=text)
 
     async def synthesize(

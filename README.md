@@ -25,6 +25,12 @@ docker compose up -d mailpit
 uv run speakon serve
 ```
 
+## Key Endpoints
+- **Voice Catalog & Preview:** `GET /api/voices`, `POST /api/voices/preview` (0 extra VRAM multi-voice Kokoro switching + cached WAV preview)
+- **Coaching Assists:** `POST /api/sessions/{session_id}/assist` (`hint` | `simplify`, non-persisting)
+- **Coaching Insights:** `GET /api/analytics/insights` (composite quality score, trend delta, grammar weaknesses, flagged words, GPU latency telemetry)
+- **Voice Turns:** `POST /api/sessions/{session_id}/turn` & `WS /ws/sessions/{session_id}/voice` (echo-safe playback gate, adaptive VAD patience `quick`/`natural`/`patient`, `config`/`playback`/`vad.state`/`echo.ignored` events)
+
 ## Development & Verification
 
 ```bash

@@ -55,12 +55,38 @@ def create_db_engine(settings: Settings | None = None) -> Engine:
     return engine
 
 
+def _ensure_sqlite_upgrade_columns(engine: Engine) -> None:
+    """Idempotently add backward-compatible 0003 columns on existing local SQLite files."""
+    if not _is_sqlite_url(str(engine.url)):
+        return
+    additions: dict[str, list[tuple[str, str]]] = {
+        "message_turns": [
+            ("pronunciation_feedback_json", "TEXT"),
+            ("suggested_followups_json", "TEXT NOT NULL DEFAULT '[]'"),
+        ],
+        "user_settings": [
+            ("voice_preferences_json", "TEXT NOT NULL DEFAULT '{}'"),
+            ("vad_patience", "TEXT NOT NULL DEFAULT 'natural'"),
+            ("stt_model_size", "TEXT NOT NULL DEFAULT 'small'"),
+        ],
+    }
+    with engine.begin() as conn:
+        for table, cols in additions.items():
+            existing = {row[1] for row in conn.execute(text(f"PRAGMA table_info({table})")).fetchall()}
+            if not existing:
+                continue
+            for col_name, ddl in cols:
+                if col_name not in existing:
+                    conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {col_name} {ddl}"))
+
+
 def init_db(engine: Engine) -> None:
     """Create all SQLModel tables (used by tests or fresh local bootstrapping)."""
     import app.db.models  # noqa: F401
     import app.mandarin.models  # noqa: F401
 
     SQLModel.metadata.create_all(engine)
+    _ensure_sqlite_upgrade_columns(engine)
     url_str = str(engine.url)
     if _is_sqlite_url(url_str) and ":memory:" not in url_str and os.name == "posix":
         db_path = Path(url_str.removeprefix("sqlite:///"))

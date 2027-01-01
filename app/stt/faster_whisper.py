@@ -117,20 +117,29 @@ class FasterWhisperSTTProvider:
         force_cpu: bool = False,
     ) -> Transcript:
         audio = decode_audio_to_16k_mono(audio_bytes)
+        effective_size: STTModelSize = model_size
+        if not force_cpu and model_size == "medium":
+            free_mb = _get_free_vram_mb()
+            if free_mb is not None and free_mb < 2000.0:
+                effective_size = "small"
+        use_vad = len(audio) >= 16000
         try:
-            model = self._get_model(model_size, force_cpu=force_cpu)
-            segments_iter, info = model.transcribe(
-                audio,
-                language=language_hint,
-                beam_size=1,
-                word_timestamps=True,
-                vad_filter=False,
-            )
+            model = self._get_model(effective_size, force_cpu=force_cpu)
+            transcribe_kwargs: dict[str, Any] = {
+                "language": language_hint,
+                "beam_size": 2,
+                "word_timestamps": True,
+                "condition_on_previous_text": False,
+                "vad_filter": use_vad,
+            }
+            if use_vad:
+                transcribe_kwargs["vad_parameters"] = {"min_silence_duration_ms": 500}
+            segments_iter, info = model.transcribe(audio, **transcribe_kwargs)
             segments = list(segments_iter)
         except RuntimeError as exc:
             if not force_cpu and _is_cuda_memory_error(exc):
-                self._models.pop((model_size, "cuda", "int8_float16"), None)
-                return self._transcribe_sync(audio_bytes, language_hint, model_size, force_cpu=True)
+                self._models.pop((effective_size, "cuda", "int8_float16"), None)
+                return self._transcribe_sync(audio_bytes, language_hint, "small", force_cpu=True)
             raise
         texts: list[str] = []
         words: list[WordTiming] = []

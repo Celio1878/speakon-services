@@ -36,6 +36,7 @@ from app.pipeline.audio_store import LocalAudioStore
 from app.pipeline.orchestrator import VoiceTurnOrchestrator
 from app.sessions.router import router as sessions_router
 from app.sessions.seeds import seed_roleplays
+from app.sessions.voices_router import router as voices_router
 from app.stt.base import STTProvider
 from app.stt.faster_whisper import FasterWhisperSTTProvider
 from app.tts.base import TTSProvider
@@ -234,6 +235,7 @@ def create_app(
 
     application.include_router(auth_router)
     application.include_router(sessions_router)
+    application.include_router(voices_router)
     application.include_router(analytics_router)
     application.include_router(pairing_router)
     application.include_router(mandarin_router)

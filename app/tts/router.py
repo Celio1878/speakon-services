@@ -11,6 +11,7 @@ from app.tts.cache import TTSDiskCache
 from app.tts.chunker import split_sentences
 from app.tts.kokoro_provider import KokoroTTSProvider
 from app.tts.piper_provider import PiperTTSProvider
+from app.tts.voice_catalog import resolve_voice
 
 
 class SingleShotTTS(Protocol):
@@ -42,11 +43,7 @@ class MultilingualTTSRouter:
         self._cache = cache or TTSDiskCache(self._settings.data_dir / "tts_cache")
 
     def _effective_voice(self, language: str, voice: str | None) -> str:
-        if voice:
-            return voice
-        if language.lower() == "de":
-            return "de_DE-thorsten-high"
-        return KokoroTTSProvider.default_voice(language)
+        return resolve_voice(language, voice)
 
     async def synthesize(
         self,
@@ -71,10 +68,10 @@ class MultilingualTTSRouter:
 
         chunk: AudioChunk
         if lang == "de" or not KokoroTTSProvider.supports_language(lang):
-            chunk = await self._piper.synthesize(text, language=lang, voice=voice, speed=speed)
+            chunk = await self._piper.synthesize(text, language=lang, voice=cache_voice, speed=speed)
         else:
             try:
-                chunk = await self._kokoro.synthesize(text, language=lang, voice=voice, speed=speed)
+                chunk = await self._kokoro.synthesize(text, language=lang, voice=cache_voice, speed=speed)
             except Exception:  # noqa: BLE001
                 chunk = await self._piper.synthesize(text, language=lang, voice=None, speed=speed)
 

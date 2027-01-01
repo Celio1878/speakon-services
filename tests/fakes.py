@@ -176,6 +176,23 @@ class FakeLLMProvider:
                     ],
                 }
             )
+        if name == "HintDraft":
+            return response_model.model_validate(
+                {
+                    "hints": [
+                        {"text": "I usually drink coffee first.", "translation": "Geralmente tomo café primeiro."},
+                        {"text": "I wake up around seven.", "translation": "Acordo por volta das sete."},
+                        {"text": "Then I go for a walk.", "translation": "Depois vou caminhar."},
+                    ]
+                }
+            )
+        if name == "SimplifyDraft":
+            return response_model.model_validate(
+                {
+                    "simplified_reply": "Tell me about your morning.",
+                    "translation": "Me conte sobre a sua manhã.",
+                }
+            )
         raise ValueError(f"Unsupported chat_json response model in FakeLLMProvider: {name}")
 
 

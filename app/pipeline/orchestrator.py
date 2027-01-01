@@ -25,7 +25,8 @@ from app.llm.pinyin import enrich_mandarin_reply
 from app.llm.prompts import build_tutor_messages
 from app.pipeline.audio_store import LocalAudioStore
 from app.pipeline.pronunciation import PronunciationResult, compute_pronunciation_score
-from app.stt.base import STTProvider, Transcript
+from app.pipeline.speech_guards import clean_whisper_transcript
+from app.stt.base import STTModelSize, STTProvider, Transcript
 from app.tts.base import AudioChunk, TTSProvider
 
 
@@ -67,6 +68,8 @@ class VoiceTurnOrchestrator:
         audio_bytes: bytes | None = None,
         text_input: str | None = None,
         model_override: str | None = None,
+        voice: str | None = None,
+        stt_model_size: STTModelSize = "small",
         tts_speed: float = 1.0,
         on_stt: Callable[[Transcript, PronunciationResult], Awaitable[None]] | None = None,
         on_llm: Callable[[TutorReply], Awaitable[None]] | None = None,
@@ -87,7 +90,11 @@ class VoiceTurnOrchestrator:
                     detail=f"Audio exceeds {self._settings.max_audio_bytes} byte limit",
                 )
             t_stt_0 = time.perf_counter()
-            transcript = await self._stt.transcribe(audio_bytes, language_hint=conv.target_language)
+            transcript = await self._stt.transcribe(
+                audio_bytes,
+                language_hint=conv.target_language,
+                model_size=stt_model_size,
+            )
             latency_ms["stt_ms"] = round((time.perf_counter() - t_stt_0) * 1000.0, 1)
 
             duration_sec = transcript.duration_sec
@@ -96,11 +103,11 @@ class VoiceTurnOrchestrator:
                     status_code=status.HTTP_413_CONTENT_TOO_LARGE,
                     detail=f"Audio duration {duration_sec:.1f}s exceeds {self._settings.max_audio_seconds:.0f}s limit",
                 )
-            user_text = transcript.text.strip()
+            user_text = clean_whisper_transcript(transcript.text, duration_sec)
             if not user_text:
                 raise HTTPException(
                     status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                    detail="No speech detected in audio input",
+                    detail="No clear speech detected in audio input",
                 )
             user_audio_id = new_uuid()
             self._audio_store.save_audio(user_id=conv.user_id, audio_id=user_audio_id, audio_bytes=audio_bytes)
@@ -128,8 +135,9 @@ class VoiceTurnOrchestrator:
             select(MessageTurn).where(MessageTurn.session_id == conv.id).order_by(MessageTurn.turn_index.asc())  # type: ignore[attr-defined]
         ).all()
         history_msgs: list[ChatMessage] = []
-        for past in prior_turns[-3:]:
-            history_msgs.append(ChatMessage(role="user", content=past.user_text))
+        for past in prior_turns[-8:]:
+            if past.user_text.strip():
+                history_msgs.append(ChatMessage(role="user", content=past.user_text))
             history_msgs.append(ChatMessage(role="assistant", content=past.assistant_reply))
 
         roleplay_directive: str | None = None
@@ -169,6 +177,7 @@ class VoiceTurnOrchestrator:
         async for chunk in self._tts.synthesize_stream(
             reply.reply,
             language=conv.target_language,
+            voice=voice,
             speed=tts_speed,
         ):
             chunk_id = new_uuid()
@@ -191,6 +200,10 @@ class VoiceTurnOrchestrator:
             hanzi=reply.hanzi,
             user_audio_id=user_audio_id,
             assistant_audio_ids_json=json.dumps(audio_ids),
+            pronunciation_feedback_json=(
+                reply.pronunciation_feedback.model_dump_json() if reply.pronunciation_feedback is not None else None
+            ),
+            suggested_followups_json=json.dumps(reply.suggested_followups[:3]),
             latency_json=json.dumps(latency_ms),
             duration_sec=duration_sec,
         )
@@ -233,3 +246,55 @@ class VoiceTurnOrchestrator:
             audio_chunks=audio_chunks,
             latency_ms=latency_ms,
         )
+
+
+async def create_roleplay_opening_turn(
+    db: Session,
+    *,
+    conv: ConversationSession,
+    preset: RoleplayPreset,
+    tts: TTSProvider,
+    audio_store: LocalAudioStore,
+    voice: str | None = None,
+    tts_speed: float = 1.0,
+) -> MessageTurn:
+    """Create Turn 0 with the roleplay starter_prompt and optional synthesized audio."""
+    reply = TutorReply(reply=preset.starter_prompt, translation="", suggested_followups=[])
+    if conv.target_language.lower() == "zh":
+        reply = enrich_mandarin_reply(reply)
+
+    audio_ids: list[str] = []
+    try:
+        async for chunk in tts.synthesize_stream(
+            reply.reply,
+            language=conv.target_language,
+            voice=voice,
+            speed=tts_speed,
+        ):
+            chunk_id = new_uuid()
+            audio_store.save_audio(user_id=conv.user_id, audio_id=chunk_id, audio_bytes=chunk.wav_bytes)
+            audio_ids.append(chunk_id)
+    except Exception:  # noqa: BLE001
+        pass
+
+    turn = MessageTurn(
+        session_id=conv.id,
+        user_id=conv.user_id,
+        turn_index=0,
+        user_text="",
+        assistant_reply=reply.reply,
+        translation="",
+        pinyin=reply.pinyin,
+        hanzi=reply.hanzi,
+        user_audio_id=None,
+        assistant_audio_ids_json=json.dumps(audio_ids),
+        suggested_followups_json="[]",
+        latency_json="{}",
+        duration_sec=0.0,
+    )
+    db.add(turn)
+    conv.updated_at = utc_now()
+    db.add(conv)
+    db.commit()
+    db.refresh(turn)
+    return turn
